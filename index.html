@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Side vision check</title>
-<meta name="claude:search" content="A home practice tool for checking side (peripheral) vision, with a number-finding exercise. The person keeps their eyes on a center target while flashing dots, moving blinking dots, or hands showing fingers appear around the screen, mostly in the lower-left, and they tap when they see them. Results are drawn as a visual field circle split into four quarters, like a perimetry or confrontation field chart, with a saved history.">
+<meta name="claude:search" content="A home practice tool for checking side (peripheral) vision, with two exercises: finding numbers, and naming the color and direction of briefly shown dots. The person keeps their eyes on a center target while flashing dots, moving blinking dots, or hands showing fingers appear around the screen, mostly in the lower-left, and they tap when they see them. Results are drawn as a visual field circle split into four quarters, like a perimetry or confrontation field chart, with a saved history.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -53,7 +53,10 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <style>
 .setup{padding-block:30px}
 .setup h2{font-size:28px;margin-bottom:14px}
-.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.modes.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grp{font-size:17px;color:var(--mute);margin:18px 0 8px}
+#edgenote{margin:16px 0 0}
 .mode{display:block;text-align:left;padding:18px;border-radius:16px;height:100%}
 .mode b{display:block;font-size:20px;margin-bottom:4px}
 .mode span{color:var(--mute);font-size:15px}
@@ -67,30 +70,38 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .steps li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:15px;counter-increment:s}
 .steps li::before{content:counter(s);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#15181d;font-weight:700;margin-right:8px}
 .go{background:var(--acc);color:#15181d;border-color:var(--acc);font-weight:700;font-size:20px;padding:14px 34px}
-@media(max-width:760px){.modes,.opts{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.modes,.modes.two,.opts{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <main class="wrap setup" id="setup">
-  <h2>1. Choose a test or the exercise</h2>
-  <div class="modes" id="modes">
+  <h2>1. Choose a test or an exercise</h2>
+  <div id="modes">
+  <h3 class="grp">Exercises: train his vision</h3>
+  <div class="modes two">
+    <button class="mode" data-m="edge" aria-pressed="false"><b>Push the edge</b><span>His eyes <b style="display:inline;font-size:inherit">stay</b> on the cross. A patch of drifting dots appears briefly at the edge of his weak area; he names its color and direction. The dots move further out as he improves. Experimental. About 5 minutes.</span></button>
+    <button class="mode" data-m="search" aria-pressed="false"><b>Find the number</b><span>His eyes <b style="display:inline;font-size:inherit">should</b> move. He starts at the cross, looks for a number (mostly lower-left) and taps it. Builds the habit of looking there. About 3 minutes.</span></button>
+  </div>
+  <h3 class="grp">Tests: see where his vision is now</h3>
+  <div class="modes">
     <button class="mode" data-m="flash" aria-pressed="true"><b>Flashing dots</b><span>Dots blink briefly in different places. Tap whenever one appears. About 3 minutes.</span></button>
     <button class="mode" data-m="kinetic" aria-pressed="false"><b>Moving dot</b><span>A blinking dot creeps in from the edge toward the middle. Tap the moment he first sees it. Maps where his vision starts. About 3 minutes.</span></button>
     <button class="mode" data-m="fingers" aria-pressed="false"><b>Count the fingers</b><span>A hand shows 1, 2 or 5 fingers off to the side. He says how many; the helper taps his answer. About 2 minutes.</span></button>
-    <button class="mode" data-m="search" aria-pressed="false"><b>Exercise: find the number</b><span>This one is practice, and his eyes <b style="display:inline;font-size:inherit">should</b> move. He starts at the cross, looks for a number (mostly lower-left) and taps it. Nothing flashes. About 3 minutes.</span></button>
   </div>
+  </div>
+  <p class="note" id="edgenote" style="display:none"></p>
 
   <div class="opts">
-    <div class="opt"><h3>Which eye?</h3><div class="seg" data-k="eye">
+    <div class="opt" data-for="flash kinetic fingers search edge"><h3>Which eye?</h3><div class="seg" data-k="eye">
       <button data-v="left">Left eye</button><button data-v="right">Right eye</button><button data-v="both">Both eyes</button></div></div>
-    <div class="opt"><h3>Target color</h3><div class="seg" data-k="color">
+    <div class="opt" data-for="flash kinetic search"><h3>Target color</h3><div class="seg" data-k="color">
       <button data-v="mixed"><span class="sw" style="background:conic-gradient(#fff,#ffcc00,#ff5a5f,#3dd68c,#4da3ff,#fff)"></span>Mixed</button>
       <button data-v="#ffffff"><span class="sw" style="background:#fff"></span>White</button>
       <button data-v="#ffcc00"><span class="sw" style="background:#ffcc00"></span>Yellow</button>
       <button data-v="#ff5a5f"><span class="sw" style="background:#ff5a5f"></span>Red</button></div></div>
-    <div class="opt"><h3>Target size</h3><div class="seg" data-k="size">
+    <div class="opt" data-for="flash kinetic fingers search"><h3>Target size</h3><div class="seg" data-k="size">
       <button data-v="30">Large</button><button data-v="18">Medium</button><button data-v="10">Small</button></div></div>
-    <div class="opt"><h3>Exercise level</h3><div class="seg" data-k="level">
+    <div class="opt" data-for="search"><h3>Exercise level</h3><div class="seg" data-k="level">
       <button data-v="1">1: number alone</button><button data-v="2">2: a few letters</button><button data-v="3">3: many letters</button></div></div>
-    <div class="opt"><h3>Pace</h3><div class="seg" data-k="pace">
+    <div class="opt" data-for="flash kinetic fingers edge"><h3>Pace</h3><div class="seg" data-k="pace">
       <button data-v="slow">Slow</button><button data-v="normal">Normal</button></div></div>
   </div>
 
@@ -99,10 +110,10 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     <li>Sit about an arm's length from the screen, with the middle of the screen level with his eyes. A bigger screen tests more of his side vision.</li>
     <li>For a one-eye test, cover the other eye with a patch or the palm of a hand. Don't press on the eye.</li>
     <li>Normal room light; turn the screen brightness up. Wear the glasses he uses for the computer.</li>
-    <li>A helper sits beside him and watches his eyes. In the three tests, if he looks away from the cross, the helper taps <b>Eyes moved</b> (or presses X) and that target is repeated.</li>
+    <li>A helper sits beside him and watches his eyes. Except in Find the number, if he looks away from the cross, the helper taps <b>Eyes moved</b> (or presses X) and that target is repeated.</li>
   </ol>
   <button class="go" id="start">Start the test</button>
-  <span style="margin-left:12px;color:var(--mute);font-size:15px">Tap or space bar = "I see it". Esc stops.</span>
+  <span style="margin-left:12px;color:var(--mute);font-size:15px">In the tests, tap or space bar = "I see it". Esc stops.</span>
 </main>
 
 <style>
@@ -111,6 +122,11 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #fix{position:absolute;left:50%;top:50%;width:34px;height:34px;transform:translate(-50%,-50%)}
 #stim{position:absolute;border-radius:50%;display:none;transform:translate(-50%,-50%)}
 #hand{position:absolute;display:none;transform:translate(-50%,-50%)}
+#cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#chk{position:absolute;display:none;transform:translate(-50%,-50%);color:#fff;font-size:20px;font-weight:700;line-height:1}
+#eask{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:none;text-align:center;background:#1a1e26;border:1px solid #333a46;border-radius:18px;padding:20px 24px;color:#eef0f3;z-index:3;cursor:default;width:min(92vw,440px)}
+#eask p{margin:0 0 14px;font-size:22px}#eask .row{display:flex;gap:12px}#eask button{flex:1;font-size:24px;font-weight:700;min-height:72px;background:#2a303b;color:#fff;border-color:#454d5b}#eask small{display:block;margin-top:10px;color:#9aa3b2;font-size:15px}
+#intro.mid{top:50%;transform:translate(-50%,-50%)}
 #field span{position:absolute;transform:translate(-50%,-50%);font-weight:700;line-height:1}
 #field .hint{outline:3px solid #ffcc00;outline-offset:14px;border-radius:50%}
 .tbar{position:absolute;top:12px;right:12px;display:flex;gap:10px;z-index:2}
@@ -131,6 +147,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div id="stim"></div>
   <div id="hand"></div>
   <div id="field"></div>
+  <canvas id="cv"></canvas><div id="chk"></div><div id="eask"></div>
   <div id="intro"></div>
   <div id="ask"><p>How many fingers did he see?</p><div class="row">
     <button data-a="1">1</button><button data-a="2">2</button><button data-a="5">5</button><button data-a="0" class="no">Didn't see</button></div></div>
@@ -157,7 +174,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <div id="rsub" style="color:var(--mute)"></div>
   <div class="rgrid">
     <div class="fieldwrap"><div id="rsvg"></div><div class="key" id="rkey"></div></div>
-    <div class="bars"><div id="rbars" class="bars"></div><div class="note" id="rnote"></div>
+    <div class="bars"><div id="rbars" class="bars"></div><div class="note" id="rnote"></div><div id="rchart"></div>
       <div class="ract"><button class="go" id="again">Test again</button><button id="copy">Copy results</button><button id="back">Change settings</button></div>
     </div>
   </div>
@@ -198,6 +215,7 @@ th{color:var(--mute);font-weight:700}
       <li><b>The moving dot</b> follows kinetic perimetry: a target moves from the edge toward the center and the point where it is first seen marks the boundary of vision. Kinetic testing is often preferred for people with severe field loss, unsteady fixation or reduced cognitive function (<a href="https://www.nature.com/articles/s41433-019-0520-1">Rowe et al., 2019</a>). The page allows about 0.3 seconds of reaction time when plotting the point.</li>
       <li><b>Blank catch periods</b> (no target shown) count false taps, the same reliability check used by the tablet perimeter Melbourne Rapid Fields (<a href="https://core.ac.uk/download/162231634.pdf">Kong et al.</a>). Many false taps mean the results are less trustworthy.</li>
       <li><b>The number-finding exercise</b> trains eye movements toward the weak side, the idea behind Eye-Search. In that study, 78 people with hemianopia searched their weak side 24% faster after 800 trials, with no separate control group (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4301677">Ong et al., 2015</a>). A later randomized trial of paper scanning practice found it no better than a sham exercise; both groups improved (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12446690/">SEARCH, 2025</a>). This exercise itself has not been studied.</li>
+      <li><b>Push the edge</b> borrows from lab training in which people judge the direction of dots drifting inside their blind area (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7296857">Saionz et al., 2020</a>). Some people regained motion vision at the trained spots, but a 48-person randomized trial found no advantage over comparison training (<a href="https://www.reviewofoptometry.com/news/article/strokeinduced-vision-loss-lacks-effective-treatment">Cavanaugh et al., 2021</a>). The numbers on the cross are there because gains can come from glancing toward the dots instead of from better vision. This version has not been studied, and rising scores here do not prove that his field has grown.</li>
       <li><b>Limits:</b> a screen at arm's length covers only roughly the central 30–40° of vision, and brightness, distance and eye movements are not controlled the way a clinic perimeter controls them. Results here are for practice and tracking changes. Share them with his neuro-ophthalmologist or OT; they don't replace a formal test.</li>
     </ul>
   </div>
@@ -208,7 +226,7 @@ th{color:var(--mute);font-weight:700}
 const $ = id => document.getElementById(id);
 const S = {mode:'flash', eye:'left', color:'mixed', size:'30', pace:'normal', level:'1'};
 const PAL = ['#ffffff','#ffcc00','#ff5a5f','#3dd68c','#4da3ff'];
-const MODE_NAME = {flash:'Flashing dots', kinetic:'Moving dot', fingers:'Count the fingers', search:'Find the number'};
+const MODE_NAME = {flash:'Flashing dots', kinetic:'Moving dot', fingers:'Count the fingers', search:'Find the number', edge:'Push the edge'};
 const EYE_NAME = {left:'Left eye', right:'Right eye', both:'Both eyes'};
 const HKEY = 'sidevision-history-v1';
 let run = null;
@@ -217,12 +235,19 @@ let run = null;
 function paint(){
   document.querySelectorAll('#modes .mode').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === S.mode));
   document.querySelectorAll('.seg').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S[g.dataset.k])));
+  document.querySelectorAll('.opt').forEach(o => o.style.display = o.dataset.for.split(' ').includes(S.mode) ? '' : 'none');
+  $('edgenote').style.display = S.mode === 'edge' ? '' : 'none';
+  if (S.mode === 'edge') queueMicrotask(edgeNote);
 }
-$('modes').addEventListener('click', e => { const b = e.target.closest('.mode'); if (b){ S.mode = b.dataset.m; paint(); save(); } });
+function edgeNote(){
+  const p = edgePlan(loadHist(), S.eye, {...edgeGeo(screen.width, screen.height)}), any = loadHist().some(e => e.m === 'kinetic' && e.x && e.x.done.length >= 15);
+  $('edgenote').innerHTML = (any || p.sessions ? '' : '<b>Do one full Moving dot test first,</b> on this screen with both eyes. It shows where his vision fades, so the dots can start in the right place. Without it, they start at a middle distance.<br>')
+    + 'Experimental: this is based on research methods, but it is not a proven treatment. Stop if he gets a headache or feels unwell, and check with his doctor first if he has had seizures.';
+}
+$('modes').addEventListener('click', e => { const b = e.target.closest('.mode'); if (b){ S.mode = b.dataset.m; if (S.mode === 'edge' || S.mode === 'search') S.eye = 'both'; paint(); save(); } });
 document.querySelectorAll('.seg').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (b){ S[g.dataset.k] = b.dataset.v; paint(); save(); } }));
 function save(){ try{ localStorage.setItem('sidevision-settings', JSON.stringify(S)); }catch(e){} }
 try{ Object.assign(S, JSON.parse(localStorage.getItem('sidevision-settings') || '{}')); }catch(e){}
-paint();
 
 /* ---------- geometry ---------- */
 const rnd = (a,b) => a + Math.random()*(b-a);
@@ -278,6 +303,7 @@ const test = $('test'), stim = $('stim'), hand = $('hand'), ask = $('ask'), intr
 const later = (fn, ms) => { const id = setTimeout(fn, ms); run.timers.push(id); };
 
 function start(){
+  if (S.mode === 'edge'){ run = null; return edgeStart(); }
   run = {mode:S.mode, eye:S.eye, size:+S.size, pace:S.pace, color:S.color, level:S.level, queue:buildTrials(S.mode), done:[], cur:null, timers:[], raf:0, fp:0, catches:0, total:0, presses:0, started:new Date()};
   run.total = run.queue.length;
   $('setup').style.display = 'none'; $('results').style.display = 'none';
@@ -416,13 +442,14 @@ function stopTest(showResults){
 }
 function finish(){ stopTest(true); }
 
-test.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; e.preventDefault(); respond(e); });
+test.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; e.preventDefault(); E ? edgeTap() : respond(e); });
 ask.addEventListener('pointerdown', e => e.stopPropagation());
 ask.addEventListener('click', e => { const b = e.target.closest('button'); if (b) answer(b.dataset.a); });
-$('moved').addEventListener('click', e => { e.stopPropagation(); eyesMoved(); });
-$('stop').addEventListener('click', e => { e.stopPropagation(); stopTest(true); });
+$('moved').addEventListener('click', e => { e.stopPropagation(); E ? edgeMoved() : eyesMoved(); });
+$('stop').addEventListener('click', e => { e.stopPropagation(); E ? edgeStop() : stopTest(true); });
 addEventListener('keydown', e => {
   if (!test.classList.contains('on')) return;
+  if (E) return edgeKey(e);
   if (e.code === 'Space' || e.code === 'Enter'){ e.preventDefault(); if (!run.asking) respond(); }
   else if (e.key === 'x' || e.key === 'X') eyesMoved();
   else if (e.key === 'Escape') stopTest(true);
@@ -469,6 +496,8 @@ function bar(label, val, color, txt){ return `<div class="bar"><b><span>${label}
 function report(){ render(run, true); run.finished = true; }
 let shown = null;
 function render(r, isNew){
+  if (r.mode === 'edge') return renderEdge(r, false);
+  $('rchart').innerHTML = '';
   const sm = summarize(r); shown = r;
   const ll = sm.q.LL, ot = sm.other;
   const rows = [];
@@ -546,6 +575,179 @@ $('clear').addEventListener('click', () => {
   if ($('clear').dataset.sure){ try{ localStorage.removeItem(HKEY); }catch(e){} drawHist([]); $('clear').textContent = 'Clear history'; delete $('clear').dataset.sure; }
   else { $('clear').dataset.sure = 1; $('clear').textContent = 'Tap again to erase all history'; setTimeout(() => { $('clear').textContent = 'Clear history'; delete $('clear').dataset.sure; }, 3000); }
 });
+/* ---------- "Push the edge" exercise ----------
+   Eyes stay on the cross. A patch of drifting dots shows for 0.3 s in the lower-left; he names its colour, then its direction.
+   Chance of getting both right by guessing is 25%. Positions are worked out from the saved history, so there is no second store. */
+const SPOT = [{th:200, name:'Out to the left'}, {th:228, name:'Diagonal'}, {th:256, name:'Down low'}];
+const SHOW_MS = 300, EDGE_COL = {blue:'#4da3ff', yellow:'#ffd21f'};
+const edgeGeo = (w = innerWidth, h = innerHeight) => { const R = Math.max(48, Math.min(w,h)*.12); return {w, h, R, cx:w*.8, cy:h*.16, step:Math.round(h*.05), min:R+40}; };
+const cosd = a => Math.cos(a*Math.PI/180), sind = a => Math.sin(a*Math.PI/180);
+const edgeMax = (g, th) => Math.min((g.cx-g.R-8)/Math.abs(cosd(th)), (g.h-g.cy-g.R-8)/Math.abs(sind(th)));
+const sameScreen = (x, g) => x.w && Math.abs(x.w-g.w) < 80 && Math.abs(x.h-g.h) < 80;
+/* where he first saw the moving dot, in pixels from the cross, along a real on-screen direction */
+function borderFrom(entry, th){
+  const ax = entry.x.w/2-34, ay = entry.x.h/2-34;
+  const pts = entry.x.done.map(t => ({a:(Math.atan2(sind(t.ang)*ay, cosd(t.ang)*ax)*180/Math.PI+360)%360, r:Math.hypot(cosd(t.ang)*ax, sind(t.ang)*ay)*(t.seenAt||0)}))
+    .sort((p,q) => Math.abs(p.a-th)-Math.abs(q.a-th)).slice(0,3).map(p => p.r);
+  return med(pts);
+}
+function edgePlan(hist, eye, g){
+  const past = hist.filter(e => e.m === 'edge' && e.x && e.e === eye && sameScreen(e.x, g)).reverse();
+  const kin = hist.filter(e => e.m === 'kinetic' && e.x && e.x.done.length >= 15 && sameScreen(e.x, g)), map = kin.find(e => e.e === eye) || kin[0];
+  const spots = SPOT.map((s,k) => {
+    const top = edgeMax(g, s.th), fit = r => Math.round(Math.max(g.min, Math.min(top, r)));
+    if (!past.length){ const r = fit(map ? borderFrom(map, s.th)*.85 : g.h*.35); return {r, r0:r, move:0}; }
+    const last = past[past.length-1].x.spots[k]; let i = past.length; const here = [];
+    while (i-- && past[i].x.spots[k].r === last.r) if (past[i].x.counted) here.unshift(past[i]);
+    const three = here.slice(-3), ok = three.reduce((a,e) => a+e.x.spots[k].ok, 0), n = three.reduce((a,e) => a+e.x.spots[k].n, 0);
+    const days = new Set(three.map(e => new Date(e.x.ts).toDateString())).size;
+    let r = last.r, move = 0;
+    if (three.length === 3 && days > 1 && ok/n >= .8) r = fit(last.r+g.step); else if (three.length === 3 && days > 1 && ok/n < .45) r = fit(last.r-g.step);
+    move = Math.sign(r-last.r);
+    return {r, r0:last.r0, move, three:three.length, days, atMax:last.r >= top-2};
+  });
+  return {spots, hasMap:!!map, sessions:past.length};
+}
+let E = null, AC = null;
+const tone = (f, ms, vol = .08, at = 0) => { if (!AC) return; const o = AC.createOscillator(), v = AC.createGain(), t = AC.currentTime+at; o.frequency.value = f; v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(.0001, t+ms/1000); o.connect(v).connect(AC.destination); o.start(t); o.stop(t+ms/1000); };
+const eLater = (fn, ms) => E.timers.push(setTimeout(fn, ms));
+const placeCross = (x, y) => { $('fix').style.left = x+'px'; $('fix').style.top = y+'px'; };
+function edgeStart(){
+  E = {eye:S.eye, pace:S.pace, started:new Date(), timers:[], raf:0, moved:0, done:[], phase:'intro', block:0};
+  $('setup').style.display = 'none'; $('results').style.display = 'none'; $('moved').style.display = ''; test.classList.add('on'); prog.textContent = '';
+  try{ test.requestFullscreen?.().catch(()=>{}); }catch(e){}
+  placeCross(innerWidth*.8, innerHeight*.16);
+  edgeIntro('Keep your eyes on the red cross the whole time.<br>After the beep, a patch of moving dots appears for a moment, down and to the left.<br>Say its color, then which way it moved. <b>If you are not sure, guess.</b><br>Sometimes a small number appears on the cross instead.<br><b>Tap to begin.</b>');
+}
+function edgeIntro(html){ intro.innerHTML = html; intro.style.display = 'block'; intro.classList.add('mid'); E.phase = 'intro'; }
+function edgeTap(){
+  if (E.phase !== 'intro') return;
+  intro.style.display = 'none'; intro.classList.remove('mid');
+  try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); }catch(e){}
+  if (!E.g){
+    E.g = edgeGeo(); E.plan = edgePlan(loadHist(), E.eye, E.g);
+    const combos = [['blue',-1],['blue',1],['yellow',-1],['yellow',1]], q = [];
+    SPOT.forEach((s,k) => { for (let i=0;i<8;i++){ const [c,d] = combos[i%4]; q.push({k, c, d}); } });
+    E.q = shuffle(q); for (let i=0;i<4;i++) E.q.splice(2+i*7+Math.floor(Math.random()*4), 0, {check:['2','4','7'][Math.floor(Math.random()*3)]});
+    E.q2 = shuffle(SPOT.flatMap((s,k) => shuffle(combos.slice()).slice(0,3).map(([c,d]) => ({k, c, d, cmp:true}))));
+    E.total = E.q.length+E.q2.length;
+  }
+  placeCross(E.block ? E.g.w-E.g.cx : E.g.cx, E.g.cy); edgeNext();
+}
+function edgeNext(){
+  E.cur = null; E.phase = 'wait';
+  if (!E.block && !E.q.length){
+    E.block = 1; placeCross(E.g.w-E.g.cx, E.g.cy);
+    edgeIntro('Good. Last part: his stronger side, for comparison.<br>The cross has moved to the left. Look at the cross again; the dots will now be to the right.<br><b>Tap to continue.</b>'); return;
+  }
+  const t = (E.block ? E.q2 : E.q).shift(); if (!t){ edgeStop(true); return; }
+  E.cur = t; prog.textContent = `${E.done.length+1} / ${E.total}`;
+  const lead = rnd(1500,2100)+(E.pace === 'slow' ? 900 : 0);
+  eLater(() => tone(620, 90), lead); eLater(() => edgeShow(t), lead+rnd(450,800));
+}
+function edgeShow(t){
+  if (!E || E.cur !== t) return; E.phase = 'show';
+  const cv = $('cv'), g = E.g, dpr = devicePixelRatio || 1, c = cv.getContext('2d');
+  if (t.check){
+    $('fix').style.visibility = 'hidden'; const b = $('chk'); b.textContent = t.check; b.style.left = $('fix').style.left; b.style.top = $('fix').style.top; b.style.display = 'block';
+    eLater(() => { b.style.display = 'none'; $('fix').style.visibility = ''; edgeAsk('num'); }, SHOW_MS); return;
+  }
+  const r = E.plan.spots[t.k].r, th = SPOT[t.k].th, ox = cosd(th)*r*(t.cmp ? -1 : 1), x = (t.cmp ? g.w-g.cx : g.cx)+ox, y = g.cy-sind(th)*r, R = g.R, D = R*2;
+  cv.width = g.w*dpr; cv.height = g.h*dpr; c.scale(dpr, dpr);
+  const dots = Array.from({length:34}, () => [Math.random()*D, Math.random()*D]), t0 = performance.now();
+  const frame = now => {
+    if (!E || E.cur !== t){ c.clearRect(0,0,g.w,g.h); return; }
+    const el = Math.max(0, now-t0); c.clearRect(0,0,g.w,g.h);
+    if (el >= SHOW_MS){ edgeAsk('col'); return; }
+    c.save(); c.beginPath(); c.arc(x, y, R, 0, 7); c.clip(); c.fillStyle = EDGE_COL[t.c];
+    for (const [a,b] of dots){ const px = (((a+t.d*el/1000*R*3.2)%D)+D)%D; c.beginPath(); c.arc(x-R+px, y-R+b, Math.max(4, R*.06), 0, 7); c.fill(); }
+    c.restore(); E.raf = requestAnimationFrame(frame);
+  };
+  E.raf = requestAnimationFrame(frame);
+}
+const EDGE_ASK = {col:['What color was it?', [['blue','Blue'],['yellow','Yellow']]], dir:['Which way did the dots move?', [['-1','←'],['1','→']]], num:['What number was on the cross?', [['2','2'],['4','4'],['7','7']]]};
+function edgeAsk(kind){
+  E.phase = kind; const [q, opts] = EDGE_ASK[kind];
+  $('eask').innerHTML = `<p>${q}</p><div class="row">${opts.map(([v,l]) => `<button data-a="${v}"${v === 'blue' || v === 'yellow' ? ` style="background:${EDGE_COL[v]};color:#101318"` : ''}>${l}</button>`).join('')}</div><small>Not sure? Take a guess.</small>`;
+  $('eask').style.display = 'block';
+}
+function edgeAnswer(v){
+  const t = E.cur; if (!t || !EDGE_ASK[E.phase] || !EDGE_ASK[E.phase][1].some(o => o[0] === v)) return;
+  if (E.phase === 'col'){ t.colOK = v === t.c; edgeAsk('dir'); return; }
+  $('eask').style.display = 'none';
+  if (E.phase === 'num') t.ok = v === t.check; else { t.dirOK = +v === t.d; t.ok = t.colOK && t.dirOK; }
+  if (t.ok){ tone(784, 110); tone(1047, 160, .08, .1); pulse('#2fb36d'); } else { tone(262, 200, .06); pulse('#5d6676'); }
+  E.done.push(t); edgeNext();
+}
+function edgeClear(){ E.timers.forEach(clearTimeout); E.timers = []; cancelAnimationFrame(E.raf); $('eask').style.display = 'none'; $('chk').style.display = 'none'; $('fix').style.visibility = ''; const cv = $('cv'); cv.getContext('2d').clearRect(0,0,cv.width,cv.height); }
+function edgeMoved(){
+  if (!E.cur || E.phase === 'intro') return;
+  const t = E.cur, q = t.cmp ? E.q2 : E.q; edgeClear(); delete t.colOK; q.splice(Math.floor(Math.random()*(q.length+1)), 0, t); E.moved++; pulse('#ffcc00'); edgeNext();
+}
+function edgeStop(){
+  edgeClear(); intro.style.display = 'none'; intro.classList.remove('mid'); test.classList.remove('on'); $('fix').style.left = $('fix').style.top = '';
+  try{ if (document.fullscreenElement) document.exitFullscreen(); }catch(e){}
+  const e = E; E = null; const tr = e.done.filter(t => !t.check && !t.cmp), ck = e.done.filter(t => t.check);
+  if (!tr.length){ $('setup').style.display = 'block'; return; }
+  const cmp = e.done.filter(t => t.cmp), ok = a => a.filter(t => t.ok).length, chk = ok(ck);
+  const x = {ts:+e.started, w:e.g.w, h:e.g.h, pace:e.pace, moved:e.moved, chk, chkN:ck.length, counted:tr.length === 24 && chk >= 3,
+    col:tr.filter(t => t.colOK).length, dir:tr.filter(t => t.dirOK).length, cmpOk:ok(cmp), cmpN:cmp.length, step:e.g.step,
+    spots:SPOT.map((s,k) => { const a = tr.filter(t => t.k === k), b = cmp.filter(t => t.k === k), p = e.plan.spots[k]; return {r:p.r, r0:p.r0, ok:ok(a), n:a.length, cOk:ok(b), cN:b.length}; })};
+  const n = tr.length, k = ok(tr);
+  addHistory({d:e.started.toLocaleString([], {dateStyle:'medium', timeStyle:'short'}), m:'edge', e:e.eye, ll:`${k} of ${n} (${pct(k,n)}%)`, ot:cmp.length ? `${ok(cmp)} of ${cmp.length} (${pct(ok(cmp),cmp.length)}%)` : 'not reached', fp:'—', x});
+  renderEdge({mode:'edge', eye:e.eye, started:e.started, ...x}, true);
+}
+const edgeScale = (x, px) => px/Math.max(...x.spots.map(s => Math.max(s.r0*1.7, s.r*1.08)));
+const stepsOut = (s, x) => Math.round((s.r-s.r0)/x.step), stepTxt = n => n === 0 ? 'at the start' : `${Math.abs(n)} step${Math.abs(n) > 1 ? 's' : ''} ${n > 0 ? 'further out' : 'closer in'}`;
+const heat = p => p >= .8 ? '#2fb36d' : p >= .45 ? '#ffb020' : '#e5484d';
+function edgeSVG(x){
+  const W = 320, H = 210, k = edgeScale(x, 142), cx = W/2, cy = 20; let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Where the dots were shown and how he scored">`;
+  SPOT.forEach((sp,i) => { const m = 142; for (const d of [1,-1]) s += `<line x1="${cx}" y1="${cy}" x2="${cx+cosd(sp.th)*m*d}" y2="${cy-sind(sp.th)*m}" stroke="var(--line)" stroke-width="2" stroke-dasharray="3 4"/>`; });
+  x.spots.forEach((p,i) => { const th = SPOT[i].th, at = (r,d) => [cx+cosd(th)*r*k*d, cy-sind(th)*r*k];
+    if (p.r0 !== p.r){ const [a,b] = at(p.r0,1); s += `<circle cx="${a}" cy="${b}" r="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 3"/>`; }
+    [[1,p.ok,p.n],[-1,p.cOk,p.cN]].forEach(([d,ok,n]) => { if (!n) return; const [a,b] = at(p.r,d); s += `<circle cx="${a}" cy="${b}" r="13" fill="${heat(ok/n)}"/><text x="${a}" y="${b+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#101318">${ok}/${n}</text>`; }); });
+  return s+`<path d="M${cx} ${cy-9}v18M${cx-9} ${cy}h18" stroke="#e5484d" stroke-width="4" stroke-linecap="round"/><text x="60" y="${H-4}" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">Weak side</text><text x="${W-60}" y="${H-4}" text-anchor="middle" font-size="13" fill="currentColor">Stronger side</text></svg>`;
+}
+function edgeChart(list){
+  if (list.length < 2) return '';
+  const W = 520, H = 150, L = 34, vals = list.map(e => e.x.spots.reduce((a,s) => a+stepsOut(s,e.x),0)/3), lo = Math.min(0, Math.floor(Math.min(...vals))), hi = Math.max(3, Math.ceil(Math.max(...vals)));
+  const X = i => L+10+i*(W-L-24)/(list.length-1), Y = v => H-22-(v-lo)*(H-40)/(hi-lo); let s = '';
+  for (let v = lo; v <= hi; v++) s += `<line x1="${L}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="currentColor">${v > 0 ? '+' : ''}${v}</text>`;
+  s += `<polyline points="${vals.map((v,i) => X(i)+','+Y(v)).join(' ')}" fill="none" stroke="#c79a00" stroke-width="3"/>`+vals.map((v,i) => `<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="#c79a00"/>`).join('');
+  return `<div class="fieldwrap" style="text-align:left"><b>How far out he is working, in steps from the start</b><svg viewBox="0 0 ${W} ${H}" style="max-width:none">${s}<text x="${L+10}" y="${H-3}" font-size="12" fill="currentColor">${esc(new Date(list[0].x.ts).toLocaleDateString([], {month:'short',day:'numeric'}))}</text><text x="${W}" y="${H-3}" text-anchor="end" font-size="12" fill="currentColor">${esc(new Date(list[list.length-1].x.ts).toLocaleDateString([], {month:'short',day:'numeric'}))}</text></svg></div>`;
+}
+function renderEdge(r, isNew){
+  const ok = r.spots.reduce((a,s) => a+s.ok,0), n = r.spots.reduce((a,s) => a+s.n,0), hist = loadHist(), d = r.started.toLocaleString([], {dateStyle:'medium', timeStyle:'short'});
+  $('rtitle').textContent = `Push the edge: ${ok} of ${n} right on the weak side`;
+  $('rsub').textContent = `${EYE_NAME[r.eye]} • ${d}`;
+  $('rsvg').innerHTML = edgeSVG(r);
+  $('rkey').textContent = 'Each circle is a spot where dots appeared, with how many he got fully right (color and direction). Green = 80% or more, orange = in between, red = under 45%. A dashed ring marks where a spot started.';
+  $('rbars').innerHTML = r.spots.map((s,i) => bar(`${SPOT[i].name}: ${stepTxt(stepsOut(s,r))}`, pct(s.ok,s.n), '#ffcc00', `${s.ok} of ${s.n}`)).join('')+(r.cmpN ? bar('Stronger side, same distance', pct(r.cmpOk,r.cmpN), '#7d8796', `${r.cmpOk} of ${r.cmpN}`) : '');
+  const note = [`Guessing alone gets about <b>25%</b>. Color right: <b>${r.col} of ${n}</b>. Direction right: <b>${r.dir} of ${n}</b>.`,
+    `Numbers read on the cross: <b>${r.chk} of ${r.chkN}</b>.${r.chkN >= 4 && r.chk < 3 ? ' That is low, so his eyes may have been off the cross. This round does not count toward moving the dots.' : ''}`];
+  if (n < 24) note.push('This round was stopped early, so it does not count toward moving the dots.');
+  if (r.moved) note.push(`Repeated because his eyes moved: <b>${r.moved}</b>.`);
+  if (isNew){
+    const p = edgePlan(hist, r.eye, {...edgeGeo(r.w, r.h)});
+    p.spots.forEach((s,i) => { if (s.move) note.push(`Next time, <b>${SPOT[i].name.toLowerCase()}</b> moves one step ${s.move > 0 ? 'further out' : 'closer in'}.`); });
+    if (!p.spots.some(s => s.move)) note.push('The dots stay where they are next time. A spot moves out after three full rounds, over at least two days, with 80% right.');
+  }
+  $('rnote').innerHTML = note.join('<br>');
+  $('rchart').innerHTML = edgeChart(hist.filter(e => e.m === 'edge' && e.x && e.e === r.eye && sameScreen(e.x, r)).reverse());
+  shown = {copyText:`Side vision check: Push the edge, ${EYE_NAME[r.eye]}, ${d}\nWeak side: ${ok} of ${n} right (guessing = 25%)\n`+r.spots.map((s,i) => `${SPOT[i].name}: ${s.ok} of ${s.n}, ${stepTxt(stepsOut(s,r))}`).join('\n')+`\nStronger side: ${r.cmpOk} of ${r.cmpN}\nColor right: ${r.col}, direction right: ${r.dir}\nNumbers read on the cross: ${r.chk} of ${r.chkN}`};
+  $('results').style.display = 'block'; $('setup').style.display = 'none'; $('results').scrollIntoView({block:'start'});
+}
+$('eask').addEventListener('pointerdown', e => e.stopPropagation());
+$('eask').addEventListener('click', e => { const b = e.target.closest('button'); if (b && E) edgeAnswer(b.dataset.a); });
+function edgeKey(e){
+  const k = e.key;
+  if (k === 'Escape') return edgeStop();
+  if (k === 'x' || k === 'X') return edgeMoved();
+  if (e.code === 'Space' || k === 'Enter'){ if (E.phase === 'intro'){ e.preventDefault(); edgeTap(); } return; }
+  const v = E.phase === 'col' ? {b:'blue', y:'yellow'}[k.toLowerCase()] : E.phase === 'dir' ? {ArrowLeft:'-1', ArrowRight:'1'}[k] : E.phase === 'num' ? k : null;
+  if (v){ e.preventDefault(); edgeAnswer(v); }
+}
+
 /* ---------- PDF export ---------- */
 const ticks = () => [...document.querySelectorAll('#hbody [data-pick]')];
 function picks(){
@@ -595,7 +797,22 @@ function makePDF(list){
   const pad = n => String(n).padStart(2,'0');
   doc.save(`side-vision-results-${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}.pdf`);
 
+  function edgeBlock(e, top){
+    const x = e.x, k = edgeScale(x, 122), cx = L+122, cy = top+84;
+    text('Push the edge (exercise)', L, top+16, 15, true); text(`${EYE_NAME[e.e] || e.e}   |   ${e.d}`, L, top+34, 10, false, MUTE);
+    doc.setDrawColor(190); doc.setLineWidth(.8); SPOT.forEach(s => { const m = 122; [1,-1].forEach(d => doc.line(cx, cy, cx+cosd(s.th)*m*d, cy-sind(s.th)*m)); });
+    x.spots.forEach((p,i) => [[1,p.ok,p.n],[-1,p.cOk,p.cN]].forEach(([d,ok,n]) => { const th = SPOT[i].th, px = cx+cosd(th)*p.r*k*d, py = cy-sind(th)*p.r*k; if (!n) return;
+      const v = ok/n; doc.setFillColor(...(v >= .8 ? [120,205,155] : v >= .45 ? [255,200,110] : [240,140,140])); doc.circle(px, py, 11, 'F'); text(`${ok}/${n}`, px, py+3, 8.5, true, INK, {align:'center'}); }));
+    doc.setDrawColor(200,30,40); doc.setLineWidth(3); doc.line(cx-7,cy,cx+7,cy); doc.line(cx,cy-7,cx,cy+7);
+    text('Weak side', L+50, top+232, 9.5, true, INK, {align:'center'}); text('Stronger side', L+194, top+232, 9.5, false, MUTE, {align:'center'});
+    const mx = L+270, W = R-mx; let my = top+74;
+    text('Color and direction both right', mx, my, 10, true, MUTE); my += 8;
+    x.spots.forEach((s,i) => { doc.setFillColor(255,241,190); doc.rect(mx-6, my, W+6, 21, 'F'); text(SPOT[i].name, mx, my+15, 11, true); text(`${s.ok} of ${s.n}`, R-6, my+15, 11, true, INK, {align:'right'}); my += 22; });
+    text('Stronger side', mx, my+15, 11); text(x.cmpN ? `${x.cmpOk} of ${x.cmpN}` : 'not reached', R-6, my+15, 11, true, INK, {align:'right'}); my += 36;
+    for (const l of ['Guessing alone gets about 25%.', `Distance: ${x.spots.map((s,i) => `${SPOT[i].name.toLowerCase()} ${stepTxt(stepsOut(s,x))}`).join('; ')}.`, `Color right ${x.col}, direction right ${x.dir}. Read ${x.chk} of ${x.chkN} numbers shown on the cross (a check that his eyes were on it).`, x.moved ? `Repeated because his eyes moved: ${x.moved}.` : ''].filter(Boolean)){ const w = wrap(l, W, 9.5); text(w, mx, my, 9.5); my += w.length*12+5; }
+  }
   function block(e, top){
+    if (e.m === 'edge') return edgeBlock(e, top);
     const x = e.x, r = {mode:e.m, eye:e.e, ...x}, sm = summarize(r), cx = L+122, cy = top+182, rad = 112;
     const P = (a,f) => [cx + Math.cos(a*Math.PI/180)*f*rad, cy - Math.sin(a*Math.PI/180)*f*rad];
     text(MODE_NAME[e.m] || e.m, L, top+16, 15, true); text(`${EYE_NAME[e.e] || e.e}   |   ${e.d}`, L, top+34, 10, false, MUTE);
@@ -639,6 +856,7 @@ $('hbody').addEventListener('click', e => {
   render({mode:h.m, eye:h.e, started:new Date(h.x.ts), ...h.x}, false);
 });
 drawHist();
+paint();
 
 window.claude?.hot?.snapshot?.(() => ({S}));
 window.claude?.hot?.ready?.(d => { if (d && d.S){ Object.assign(S, d.S); paint(); } });
