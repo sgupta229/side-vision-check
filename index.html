@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Side vision check</title>
-<meta name="claude:search" content="A home practice tool for checking side (peripheral) vision. The person keeps their eyes on a center target while flashing dots, moving blinking dots, or hands showing fingers appear around the screen, mostly in the lower-left, and they tap when they see them. Results are drawn as a visual field circle split into four quarters, like a perimetry or confrontation field chart, with a saved history.">
+<meta name="claude:search" content="A home practice tool for checking side (peripheral) vision, with a number-finding exercise. The person keeps their eyes on a center target while flashing dots, moving blinking dots, or hands showing fingers appear around the screen, mostly in the lower-left, and they tap when they see them. Results are drawn as a visual field circle split into four quarters, like a perimetry or confrontation field chart, with a saved history.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -53,7 +53,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 <style>
 .setup{padding-block:30px}
 .setup h2{font-size:28px;margin-bottom:14px}
-.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .mode{display:block;text-align:left;padding:18px;border-radius:16px;height:100%}
 .mode b{display:block;font-size:20px;margin-bottom:4px}
 .mode span{color:var(--mute);font-size:15px}
@@ -70,11 +70,12 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media(max-width:760px){.modes,.opts{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <main class="wrap setup" id="setup">
-  <h2>1. Choose a test</h2>
+  <h2>1. Choose a test or the exercise</h2>
   <div class="modes" id="modes">
     <button class="mode" data-m="flash" aria-pressed="true"><b>Flashing dots</b><span>Dots blink briefly in different places. Tap whenever one appears. About 3 minutes.</span></button>
     <button class="mode" data-m="kinetic" aria-pressed="false"><b>Moving dot</b><span>A blinking dot creeps in from the edge toward the middle. Tap the moment he first sees it. Maps where his vision starts. About 3 minutes.</span></button>
     <button class="mode" data-m="fingers" aria-pressed="false"><b>Count the fingers</b><span>A hand shows 1, 2 or 5 fingers off to the side. He says how many; the helper taps his answer. About 2 minutes.</span></button>
+    <button class="mode" data-m="search" aria-pressed="false"><b>Exercise: find the number</b><span>This one is practice, and his eyes <b style="display:inline;font-size:inherit">should</b> move. He starts at the cross, looks for a number (mostly lower-left) and taps it. Nothing flashes. About 3 minutes.</span></button>
   </div>
 
   <div class="opts">
@@ -87,6 +88,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
       <button data-v="#ff5a5f"><span class="sw" style="background:#ff5a5f"></span>Red</button></div></div>
     <div class="opt"><h3>Target size</h3><div class="seg" data-k="size">
       <button data-v="30">Large</button><button data-v="18">Medium</button><button data-v="10">Small</button></div></div>
+    <div class="opt"><h3>Exercise level</h3><div class="seg" data-k="level">
+      <button data-v="1">1: number alone</button><button data-v="2">2: a few letters</button><button data-v="3">3: many letters</button></div></div>
     <div class="opt"><h3>Pace</h3><div class="seg" data-k="pace">
       <button data-v="slow">Slow</button><button data-v="normal">Normal</button></div></div>
   </div>
@@ -96,7 +99,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     <li>Sit about an arm's length from the screen, with the middle of the screen level with his eyes. A bigger screen tests more of his side vision.</li>
     <li>For a one-eye test, cover the other eye with a patch or the palm of a hand. Don't press on the eye.</li>
     <li>Normal room light; turn the screen brightness up. Wear the glasses he uses for the computer.</li>
-    <li>A helper sits beside him and watches his eyes. If he looks away from the cross, the helper taps <b>Eyes moved</b> (or presses X) and that target is repeated.</li>
+    <li>A helper sits beside him and watches his eyes. In the three tests, if he looks away from the cross, the helper taps <b>Eyes moved</b> (or presses X) and that target is repeated.</li>
   </ol>
   <button class="go" id="start">Start the test</button>
   <span style="margin-left:12px;color:var(--mute);font-size:15px">Tap or space bar = "I see it". Esc stops.</span>
@@ -108,6 +111,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #fix{position:absolute;left:50%;top:50%;width:34px;height:34px;transform:translate(-50%,-50%)}
 #stim{position:absolute;border-radius:50%;display:none;transform:translate(-50%,-50%)}
 #hand{position:absolute;display:none;transform:translate(-50%,-50%)}
+#field span{position:absolute;transform:translate(-50%,-50%);font-weight:700;line-height:1}
+#field .hint{outline:3px solid #ffcc00;outline-offset:14px;border-radius:50%}
 .tbar{position:absolute;top:12px;right:12px;display:flex;gap:10px;z-index:2}
 .tbar button{background:#1e232c;color:#cfd5de;border-color:#333a46;font-size:15px}
 #prog{position:absolute;left:14px;top:14px;color:#5d6676;font-size:14px}
@@ -125,6 +130,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <svg id="fix" viewBox="0 0 34 34"><path d="M17 3v28M3 17h28" stroke="#e5484d" stroke-width="5" stroke-linecap="round"/></svg>
   <div id="stim"></div>
   <div id="hand"></div>
+  <div id="field"></div>
   <div id="intro"></div>
   <div id="ask"><p>How many fingers did he see?</p><div class="row">
     <button data-a="1">1</button><button data-a="2">2</button><button data-a="5">5</button><button data-a="0" class="no">Didn't see</button></div></div>
@@ -165,13 +171,16 @@ table{border-collapse:collapse;width:100%;font-size:15px;background:var(--card);
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
 th{color:var(--mute);font-weight:700}
 .ll{font-weight:700}
+.tick{display:grid;place-items:center;width:44px;height:44px;cursor:pointer}
+.tick input{width:22px;height:22px;accent-color:#c79a00;cursor:pointer}
+#export:disabled{opacity:.45;cursor:default}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
 </style>
 <section class="wrap hist">
   <h2>History</h2>
-  <p style="color:var(--mute);margin:0 0 12px;font-size:15px">Saved only in this browser on this device. If the lower-left number climbs over the weeks, his scanning into that area is improving. Use the same screen, distance and settings each time so results can be compared.</p>
-  <div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Test</th><th>Eye</th><th>Lower-left</th><th>Other three quarters</th><th>False taps</th></tr></thead><tbody id="hbody"></tbody></table></div>
-  <p style="margin-top:10px"><button id="clear" style="font-size:14px;min-height:40px">Clear history</button></p>
+  <p style="color:var(--mute);margin:0 0 12px;font-size:15px">Saved only in this browser on this device. Tap View to reopen a full result, or tick the tests you want and export them as a PDF. Scores bounce around from day to day, and practice alone raises them, so look at the trend over several weeks. Use the same screen, distance and settings each time.</p>
+  <div class="scroll"><table class="stack"><thead><tr><th><label class="tick"><input type="checkbox" id="all" aria-label="Select all tests"></label></th><th>Date</th><th>Test</th><th>Eye</th><th>Lower-left</th><th>Other three quarters</th><th>False taps</th><th>Details</th></tr></thead><tbody id="hbody"></tbody></table></div>
+  <p style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button id="export" class="go" style="font-size:17px;padding:10px 22px" disabled>Export PDF</button><button id="clear" style="font-size:14px;min-height:40px">Clear history</button></p>
 </section>
 
 <style>
@@ -185,9 +194,10 @@ th{color:var(--mute);font-weight:700}
   <div class="wrap">
     <h2>What this is based on</h2>
     <ul>
-      <li><b>Testing each quarter, one eye at a time, with finger counting</b> follows bedside confrontation testing, where the examiner holds up 1, 2 or 5 fingers in each quarter of vision with the other eye covered. In right-brain stroke patients, combining quarter-by-quarter finger tests with a moving-target boundary test matched formal perimetry closely (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10969102">De Luca et al., 2024</a>).</li>
+      <li><b>Testing each quarter, one eye at a time, with finger counting</b> follows bedside confrontation testing, where the examiner holds up 1, 2 or 5 fingers in each quarter of vision with the other eye covered. In right-brain stroke patients, combining quarter-by-quarter finger tests with a moving-target boundary test picked out large, dense field losses as well as formal perimetry did (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10969102">De Luca et al., 2024</a>).</li>
       <li><b>The moving dot</b> follows kinetic perimetry: a target moves from the edge toward the center and the point where it is first seen marks the boundary of vision. Kinetic testing is often preferred for people with severe field loss, unsteady fixation or reduced cognitive function (<a href="https://www.nature.com/articles/s41433-019-0520-1">Rowe et al., 2019</a>). The page allows about 0.3 seconds of reaction time when plotting the point.</li>
       <li><b>Blank catch periods</b> (no target shown) count false taps, the same reliability check used by the tablet perimeter Melbourne Rapid Fields (<a href="https://core.ac.uk/download/162231634.pdf">Kong et al.</a>). Many false taps mean the results are less trustworthy.</li>
+      <li><b>The number-finding exercise</b> trains eye movements toward the weak side, the idea behind Eye-Search. In that study, 78 people with hemianopia searched their weak side 24% faster after 800 trials, with no separate control group (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4301677">Ong et al., 2015</a>). A later randomized trial of paper scanning practice found it no better than a sham exercise; both groups improved (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12446690/">SEARCH, 2025</a>). This exercise itself has not been studied.</li>
       <li><b>Limits:</b> a screen at arm's length covers only roughly the central 30–40° of vision, and brightness, distance and eye movements are not controlled the way a clinic perimeter controls them. Results here are for practice and tracking changes. Share them with his neuro-ophthalmologist or OT; they don't replace a formal test.</li>
     </ul>
   </div>
@@ -196,9 +206,9 @@ th{color:var(--mute);font-weight:700}
 <script>
 {
 const $ = id => document.getElementById(id);
-const S = {mode:'flash', eye:'left', color:'mixed', size:'30', pace:'normal'};
+const S = {mode:'flash', eye:'left', color:'mixed', size:'30', pace:'normal', level:'1'};
 const PAL = ['#ffffff','#ffcc00','#ff5a5f','#3dd68c','#4da3ff'];
-const MODE_NAME = {flash:'Flashing dots', kinetic:'Moving dot', fingers:'Count the fingers'};
+const MODE_NAME = {flash:'Flashing dots', kinetic:'Moving dot', fingers:'Count the fingers', search:'Find the number'};
 const EYE_NAME = {left:'Left eye', right:'Right eye', both:'Both eyes'};
 const HKEY = 'sidevision-history-v1';
 let run = null;
@@ -237,6 +247,9 @@ function buildTrials(mode){
     for (let a=187; a<=265; a+=7) t.push({ang:a});
     for (const mid of [45,135,315]) for (const d of [-25,0,25]) t.push({ang:mid+d});
     for (let k=0;k<2;k++) t.push({catch:true});
+  } else if (mode === 'search'){
+    for (let k=0;k<14;k++) t.push({ang:rnd(194,256), f:rnd(.4,.9)});
+    for (const mid of [45,135,315]) for (let k=0;k<3;k++) t.push({ang:mid+rnd(-28,28), f:rnd(.4,.9)});
   } else {
     const fingers = () => [1,2,5][Math.floor(Math.random()*3)];
     for (let k=0;k<6;k++) t.push({ang:rnd(198,252), f:rnd(.55,.78), n:fingers()});
@@ -265,12 +278,15 @@ const test = $('test'), stim = $('stim'), hand = $('hand'), ask = $('ask'), intr
 const later = (fn, ms) => { const id = setTimeout(fn, ms); run.timers.push(id); };
 
 function start(){
-  run = {mode:S.mode, eye:S.eye, size:+S.size, pace:S.pace, queue:buildTrials(S.mode), done:[], cur:null, timers:[], raf:0, fp:0, catches:0, total:0, presses:0, started:new Date()};
+  run = {mode:S.mode, eye:S.eye, size:+S.size, pace:S.pace, color:S.color, level:S.level, queue:buildTrials(S.mode), done:[], cur:null, timers:[], raf:0, fp:0, catches:0, total:0, presses:0, started:new Date()};
   run.total = run.queue.length;
   $('setup').style.display = 'none'; $('results').style.display = 'none';
   test.classList.add('on');
   try{ test.requestFullscreen?.().catch(()=>{}); }catch(e){}
-  intro.innerHTML = S.mode === 'fingers'
+  $('moved').style.display = S.mode === 'search' ? 'none' : '';
+  intro.innerHTML = S.mode === 'search'
+    ? 'Start with your eyes on the red cross.<br>A number will appear. Move your eyes to find it, then tap it.<br><b>Tap to begin.</b>'
+    : S.mode === 'fingers'
     ? 'Keep looking at the red cross.<br>A hand will appear somewhere to the side.<br><b>Tap to begin.</b>'
     : `Keep looking at the red cross.<br>Tap the screen or press space the moment you see a ${S.mode === 'kinetic' ? 'moving dot' : 'dot'}.<br><b>Tap to begin.</b>`;
   intro.style.display = 'block';
@@ -307,12 +323,29 @@ function present(t){
       run.raf = requestAnimationFrame(step);
     };
     run.raf = requestAnimationFrame(step);
+  } else if (run.mode === 'search'){
+    showField(t);
+    later(() => { const el = $('field').querySelector('.num'); if (el && run.cur === t){ el.classList.add('hint'); t.hint = true; } }, 10000);
+    later(() => { if (run.cur === t){ t.result = 'miss'; closeTrial(t); } }, 30000);
   } else {
     const p = toScreen(t.ang, t.f);
     hand.innerHTML = handSVG(t.n, run.size * 3.2 + 40);
     hand.style.left = p.x + 'px'; hand.style.top = p.y + 'px'; hand.style.display = 'block';
     later(() => { hand.style.display = 'none'; ask.style.display = 'block'; run.asking = t; }, run.pace === 'slow' ? 1500 : 1000);
   }
+}
+function showField(t){
+  const box = $('field'), fs = run.size + 14, p = toScreen(t.ang, t.f), used = [p, {x:innerWidth/2, y:innerHeight/2}, {x:innerWidth-130, y:30}];
+  t.x = p.x; t.y = p.y;
+  const put = (txt, q, cls) => { const el = document.createElement('span'); el.textContent = txt; el.className = cls;
+    Object.assign(el.style, {left:q.x+'px', top:q.y+'px', fontSize:fs+'px', color:t.color}); box.append(el); };
+  const want = {1:0, 2:8, 3:22}[run.level] || 0;
+  for (let tries = 0, n = 0; n < want && tries < 900; tries++){
+    const q = toScreen(rnd(0,360), rnd(.25,.95));
+    if (used.some(u => Math.hypot(u.x-q.x, u.y-q.y) < fs*1.7)) continue;
+    used.push(q); put('ACEFHKLMNPRTUVXY'[Math.floor(Math.random()*16)], q, 'let'); n++;
+  }
+  put(String(2 + Math.floor(Math.random()*8)), p, 'num');
 }
 function showDot(ang, f, color, vis = true){
   const p = toScreen(ang, f), s = run.size;
@@ -324,16 +357,23 @@ function resolveFlash(t){
   closeTrial(t);
 }
 function closeTrial(t){
-  stim.style.display = 'none'; hand.style.display = 'none';
+  run.timers.forEach(clearTimeout); run.timers = [];
+  stim.style.display = 'none'; hand.style.display = 'none'; $('field').textContent = '';
   if (t.catch){ run.catches++; if (t.result === 'fp') run.fp++; }
   run.done.push(t); run.cur = null; updateProg(); next();
 }
 function pulse(c){ const f = $('flash'); f.style.boxShadow = `inset 0 0 0 6px ${c}`; setTimeout(() => f.style.boxShadow = 'inset 0 0 0 6px transparent', 220); }
 
-function respond(){
+function respond(e){
   if (!run) return;
   if (run.waitingStart){ run.waitingStart = false; intro.style.display = 'none'; next(); return; }
   if (run.asking) return;
+  if (run.mode === 'search'){
+    const c = run.cur;
+    if (!c || !c.on || !e) return;
+    if (Math.hypot(e.clientX - c.x, e.clientY - c.y) <= Math.max(46, run.size + 20)){ c.rt = performance.now() - c.on; c.result = 'hit'; pulse('#2fb36d'); closeTrial(c); }
+    return;
+  }
   run.presses++;
   const t = run.cur, now = performance.now();
   if (!t || !t.on){ run.fp++; pulse('#5d6676'); return; }
@@ -369,14 +409,14 @@ function eyesMoved(){
 function stopTest(showResults){
   if (!run) return;
   run.timers.forEach(clearTimeout); cancelAnimationFrame(run.raf);
-  stim.style.display = 'none'; hand.style.display = 'none'; ask.style.display = 'none'; intro.style.display = 'none';
+  stim.style.display = 'none'; hand.style.display = 'none'; ask.style.display = 'none'; intro.style.display = 'none'; $('field').textContent = '';
   test.classList.remove('on');
   try{ if (document.fullscreenElement) document.exitFullscreen(); }catch(e){}
   if (showResults && run.done.filter(t => !t.catch).length) report(); else { $('setup').style.display = 'block'; run = null; }
 }
 function finish(){ stopTest(true); }
 
-test.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; e.preventDefault(); respond(); });
+test.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; e.preventDefault(); respond(e); });
 ask.addEventListener('pointerdown', e => e.stopPropagation());
 ask.addEventListener('click', e => { const b = e.target.closest('button'); if (b) answer(b.dataset.a); });
 $('moved').addEventListener('click', e => { e.stopPropagation(); eyesMoved(); });
@@ -400,6 +440,8 @@ function summarize(r){
   const other = ['UL','UR','LR'].reduce((a,k) => ({s:a.s+q[k].s, n:a.n+q[k].n, sum:a.sum+q[k].sum}), {s:0,n:0,sum:0});
   return {q, other, trials};
 }
+const med = a => { a = a.slice().sort((x,y) => x-y); const m = a.length >> 1; return a.length ? (a.length % 2 ? a[m] : (a[m-1]+a[m])/2) : 0; };
+const secs = ts => ts.length ? (med(ts.map(t => t.result === 'hit' ? t.rt : 30000))/1000).toFixed(1) + ' s' : '—';
 const pct = (s,n) => n ? Math.round(100*s/n) : 0;
 function fieldSVG(r, sm){
   const C = 160, R = 140, P = (a,f) => [C + Math.cos(a*Math.PI/180)*f*R, C - Math.sin(a*Math.PI/180)*f*R];
@@ -415,7 +457,7 @@ function fieldSVG(r, sm){
     s += wedge(0,'UR') + wedge(90,'UL') + wedge(180,'LL') + wedge(270,'LR');
     sm.trials.forEach(t => {
       const [x,y] = P(t.ang, t.f);
-      s += t.result === 'hit' ? `<circle cx="${x}" cy="${y}" r="5.5" fill="#2fb36d" stroke="#fff" stroke-width="1.5"/>`
+      s += t.result === 'wrong' ? `<circle cx="${x}" cy="${y}" r="5.5" fill="#ff9f1a" stroke="#15181d" stroke-width="1.5"/>` : t.result === 'hit' ? `<circle cx="${x}" cy="${y}" r="5.5" fill="#2fb36d" stroke="#fff" stroke-width="1.5"/>`
         : `<g stroke="#e5484d" stroke-width="3" stroke-linecap="round"><path d="M${x-5} ${y-5}L${x+5} ${y+5}M${x+5} ${y-5}L${x-5} ${y+5}"/></g>`;
     });
   }
@@ -424,8 +466,10 @@ function fieldSVG(r, sm){
   return s;
 }
 function bar(label, val, color, txt){ return `<div class="bar"><b><span>${label}</span><span>${txt}</span></b><div class="track"><i style="width:${val}%;background:${color}"></i></div></div>`; }
-function report(){
-  const r = run, sm = summarize(r);
+function report(){ render(run, true); run.finished = true; }
+let shown = null;
+function render(r, isNew){
+  const sm = summarize(r); shown = r;
   const ll = sm.q.LL, ot = sm.other;
   const rows = [];
   let summaryLL, summaryOther;
@@ -434,43 +478,53 @@ function report(){
     summaryLL = `seen at ${reach(ll)}% of the way out`; summaryOther = `seen at ${reach(ot)}% of the way out`;
     rows.push(bar('Lower-left: how far out he first saw the dot', reach(ll), '#ffcc00', reach(ll) + '%'));
     rows.push(bar('Other three quarters', reach(ot), '#7d8796', reach(ot) + '%'));
+  } else if (r.mode === 'search'){
+    const inQ = k => sm.trials.filter(t => quad(t.ang) === k), L = inQ('LL'), O = sm.trials.filter(t => quad(t.ang) !== 'LL');
+    const w = ts => Math.min(100, parseFloat(secs(ts))*10 || 0);
+    summaryLL = `${secs(L)} to find`; summaryOther = `${secs(O)} to find`;
+    rows.push(bar('Lower-left: typical time to find', w(L), '#ffcc00', secs(L)));
+    for (const [k,name] of [['UL','Upper-left'],['UR','Upper-right'],['LR','Lower-right']]) rows.push(bar(name, w(inQ(k)), '#7d8796', secs(inQ(k))));
   } else {
     summaryLL = `${ll.s} of ${ll.n} (${pct(ll.s,ll.n)}%)`; summaryOther = `${ot.s} of ${ot.n} (${pct(ot.s,ot.n)}%)`;
     rows.push(bar(r.mode === 'fingers' ? 'Lower-left: counted correctly' : 'Lower-left: seen', pct(ll.s,ll.n), '#ffcc00', summaryLL));
     for (const [k,name] of [['UL','Upper-left'],['UR','Upper-right'],['LR','Lower-right']]) rows.push(bar(name, pct(sm.q[k].s, sm.q[k].n), '#7d8796', `${sm.q[k].s} of ${sm.q[k].n}`));
   }
-  const fpTxt = r.mode === 'fingers' ? '—' : `${r.fp}`;
-  $('rtitle').textContent = r.mode === 'kinetic'
+  const fpTxt = r.mode === 'fingers' || r.mode === 'search' ? '—' : `${r.fp}`;
+  $('rtitle').textContent = r.mode === 'search' ? `Lower-left: ${summaryLL}, vs ${summaryOther.replace(' to find','')} elsewhere`
+    : r.mode === 'kinetic'
     ? `Lower-left: dot first seen ${summaryLL.replace('seen at ','')}`
     : `Lower-left: ${pct(ll.s,ll.n)}% ${r.mode === 'fingers' ? 'counted correctly' : 'seen'}, vs ${pct(ot.s,ot.n)}% elsewhere`;
   $('rsub').textContent = `${MODE_NAME[r.mode]} • ${EYE_NAME[r.eye]} • ${r.started.toLocaleString([], {dateStyle:'medium', timeStyle:'short'})}`;
   $('rsvg').innerHTML = fieldSVG(r, sm);
   $('rkey').innerHTML = r.mode === 'kinetic'
     ? 'Drawn as he sees it (left on the left). Light area = where the moving dot was seen; dark = not yet seen. Green = tapped, red = reached the middle without a tap.'
-    : 'Drawn as he sees it (left on the left), like a clinic field chart. Each quarter is shaded darker the more targets were missed. Green dot = seen, red ✕ = missed.';
+    : 'Drawn as he sees it (left on the left), like a clinic field chart. Each quarter is shaded darker the more targets were missed. ' + (r.mode === 'fingers' ? 'Green = counted correctly, orange = saw a hand but miscounted, red ✕ = didn\'t see it.' : r.mode === 'search' ? 'Green = found, red ✕ = not found in 30 seconds.' : 'Green dot = seen, red ✕ = missed.');
   $('rbars').innerHTML = rows.join('');
   const notes = [];
-  if (r.mode !== 'fingers'){
-    notes.push(`False taps (tapped when nothing was there): <b>${r.fp}</b>. ${r.fp >= 3 ? 'That is high — he may be tapping by rhythm or guessing, so treat these results with caution.' : 'Low — the results look reliable.'}`);
+  if (r.mode === 'search'){
+    notes.push(`Shorter is better. Level ${r.level}. Needed the yellow hint ring: <b>${sm.trials.filter(t => t.hint).length}</b> of ${sm.trials.length}.`);
+  } else if (r.mode !== 'fingers'){
+    notes.push(`False taps (tapped when nothing was there): <b>${r.fp}</b>. ${r.fp >= 3 ? 'That is high — he may be tapping by rhythm or guessing, so treat these results with caution.' : 'Low — a good sign.'}`);
   } else {
     const wrong = sm.trials.filter(t => t.result === 'wrong').length;
-    notes.push(`Wrong counts: <b>${wrong}</b> (he saw a hand but miscounted — this may mean blurry vision in that area, not missing vision).`);
+    notes.push(`Wrong counts: <b>${wrong}</b> (he noticed a hand but gave the wrong number). Didn\'t see a hand at all: <b>${sm.trials.filter(t => t.result === 'miss').length}</b>.`);
   }
   if (r.moved) notes.push(`Repeated because his eyes moved: <b>${r.moved}</b>.`);
   notes.push('Compare against earlier results in the history below, using the same screen and settings.');
   $('rnote').innerHTML = notes.join('<br>');
-  const entry = {d:r.started.toLocaleString([], {dateStyle:'medium', timeStyle:'short'}), m:r.mode, e:r.eye, ll:summaryLL, ot:summaryOther, fp:fpTxt};
+  const entry = {d:r.started.toLocaleString([], {dateStyle:'medium', timeStyle:'short'}), m:r.mode, e:r.eye, ll:summaryLL, ot:summaryOther, fp:fpTxt,
+    x:{ts:+r.started, size:r.size, pace:r.pace, color:r.color, level:r.level, fp:r.fp, moved:r.moved||0, w:innerWidth, h:innerHeight,
+       done:r.done.filter(t => !t.catch).map(t => ({ang:Math.round(t.ang), f:t.f && +t.f.toFixed(2), seenAt:t.seenAt && +t.seenAt.toFixed(2), result:t.result, rt:t.rt && Math.round(t.rt), n:t.n, answer:t.answer, hint:t.hint}))}};
   r.copyText = `Side vision check — ${MODE_NAME[r.mode]}, ${EYE_NAME[r.eye]}, ${entry.d}\nLower-left: ${summaryLL}\nOther three quarters: ${summaryOther}\n` +
-    (r.mode === 'kinetic' ? '' : ['UL','UR','LR'].map(k => `${{UL:'Upper-left',UR:'Upper-right',LR:'Lower-right'}[k]}: ${sm.q[k].s} of ${sm.q[k].n}`).join('\n') + '\n') +
-    (r.mode === 'fingers' ? '' : `False taps: ${r.fp}\n`) + `Settings: size ${({30:'large',18:'medium',10:'small'})[r.size]}, color ${S.color === 'mixed' ? 'mixed' : 'single'}, pace ${r.pace}`;
-  addHistory(entry);
+    (r.mode === 'kinetic' || r.mode === 'search' ? '' : ['UL','UR','LR'].map(k => `${{UL:'Upper-left',UR:'Upper-right',LR:'Lower-right'}[k]}: ${sm.q[k].s} of ${sm.q[k].n}`).join('\n') + '\n') +
+    (r.mode === 'fingers' ? `Miscounted: ${sm.trials.filter(t => t.result === 'wrong').length}, not seen: ${sm.trials.filter(t => t.result === 'miss').length}\n` : r.mode === 'search' ? `Level: ${r.level}\n` : `False taps: ${r.fp}\n`) + `Settings: size ${({30:'large',18:'medium',10:'small'})[r.size]}, color ${r.color === 'mixed' ? 'mixed' : 'single'}, pace ${r.pace}`;
+  if (isNew) addHistory(entry);
   $('results').style.display = 'block'; $('setup').style.display = 'none';
   $('results').scrollIntoView({block:'start'});
-  run.finished = true;
 }
 $('copy').addEventListener('click', async () => {
-  if (!run || !run.copyText) return;
-  try{ await navigator.clipboard.writeText(run.copyText); $('copy').textContent = 'Copied'; }catch(e){ $('copy').textContent = 'Copy not allowed here'; }
+  if (!shown || !shown.copyText) return;
+  try{ await navigator.clipboard.writeText(shown.copyText); $('copy').textContent = 'Copied'; }catch(e){ $('copy').textContent = 'Copy not allowed here'; }
   setTimeout(() => $('copy').textContent = 'Copy results', 1800);
 });
 
@@ -479,12 +533,110 @@ const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 function loadHist(){ try{ return JSON.parse(localStorage.getItem(HKEY) || '[]'); }catch(e){ return []; } }
 function addHistory(en){ const h = loadHist(); h.unshift(en); try{ localStorage.setItem(HKEY, JSON.stringify(h.slice(0,200))); }catch(e){} drawHist(h); }
 function drawHist(h = loadHist()){
-  $('hbody').innerHTML = h.length ? h.map(x => `<tr><td>${esc(x.d)}</td><td>${esc(MODE_NAME[x.m] || x.m)}</td><td>${esc(EYE_NAME[x.e] || x.e)}</td><td class="ll">${esc(x.ll)}</td><td>${esc(x.ot)}</td><td>${esc(x.fp)}</td></tr>`).join('')
-    : '<tr><td colspan="6" style="color:var(--mute)">No tests yet. Results appear here after each test.</td></tr>';
+  const cell = (label, html, cls='') => `<td data-l="${label}"${cls ? ` class="${cls}"` : ''}>${html}</td>`;
+  $('hbody').innerHTML = h.length ? h.map((x,i) => '<tr>'
+      + cell('Export', `<label class="tick"><input type="checkbox" data-pick="${i}" aria-label="Select test from ${esc(x.d)}"></label>`)
+      + cell('Date', esc(x.d)) + cell('Test', esc(MODE_NAME[x.m] || x.m)) + cell('Eye', esc(EYE_NAME[x.e] || x.e))
+      + cell('Lower-left', esc(x.ll), 'll') + cell('Others', esc(x.ot)) + cell('False taps', esc(x.fp))
+      + cell('Details', x.x ? `<button data-i="${i}" style="min-height:44px;padding:6px 14px">View</button>` : 'Summary only') + '</tr>').join('')
+    : '<tr><td colspan="8" style="color:var(--mute)">No tests yet. Results appear here after each test.</td></tr>';
+  $('all').checked = false; picks();
 }
 $('clear').addEventListener('click', () => {
   if ($('clear').dataset.sure){ try{ localStorage.removeItem(HKEY); }catch(e){} drawHist([]); $('clear').textContent = 'Clear history'; delete $('clear').dataset.sure; }
   else { $('clear').dataset.sure = 1; $('clear').textContent = 'Tap again to erase all history'; setTimeout(() => { $('clear').textContent = 'Clear history'; delete $('clear').dataset.sure; }, 3000); }
+});
+/* ---------- PDF export ---------- */
+const ticks = () => [...document.querySelectorAll('#hbody [data-pick]')];
+function picks(){
+  const all = ticks(), n = all.filter(c => c.checked).length;
+  $('export').disabled = !n; $('export').textContent = n ? `Export PDF (${n} test${n > 1 ? 's' : ''})` : 'Export PDF';
+  $('all').checked = n > 0 && n === all.length; $('all').indeterminate = n > 0 && n < all.length;
+}
+$('hbody').addEventListener('change', picks);
+$('all').addEventListener('change', () => { const on = $('all').checked; ticks().forEach(c => c.checked = on); picks(); });
+const loadPDF = () => window.jspdf ? Promise.resolve() : new Promise((ok, no) => {
+  const el = document.createElement('script'); el.src = 'jspdf.umd.min.js'; el.onload = ok; el.onerror = () => { el.remove(); no(new Error('load')); }; document.head.append(el); });
+$('export').addEventListener('click', async () => {
+  const h = loadHist(), chosen = ticks().filter(c => c.checked).map(c => h[+c.dataset.pick]).filter(Boolean).reverse();
+  if (!chosen.length) return;
+  const btn = $('export'); btn.disabled = true; btn.textContent = 'Making PDF…';
+  try{ await loadPDF(); makePDF(chosen); picks(); }
+  catch(e){ console.error(e); btn.textContent = 'PDF failed. Tap to try again'; btn.disabled = false; }
+});
+function makePDF(list){
+  const doc = new window.jspdf.jsPDF({unit:'pt', format:'letter'}), L = 48, R = 564, INK = [21,24,29], MUTE = [90,98,112];
+  const ok = v => String(v).replace(/\s/g,' ').replace(/[\u2012-\u2015]/g,'-').replace(/[^\x20-\x7e]/g,'');
+  const text = (v, x, y, size = 10, bold = false, col = INK, opt) => { doc.setFont('helvetica', bold ? 'bold' : 'normal'); doc.setFontSize(size); doc.setTextColor(...col); doc.text(Array.isArray(v) ? v : ok(v), x, y, opt); };
+  const wrap = (v, w, size) => { doc.setFont('helvetica','normal'); doc.setFontSize(size); return doc.splitTextToSize(ok(v), w); };
+  const rule = y => { doc.setDrawColor(205); doc.setLineWidth(.7); doc.line(L, y, R, y); };
+  const now = new Date();
+  text('Side vision check: results', L, 62, 21, true);
+  text(`Exported ${now.toLocaleDateString([], {dateStyle:'long'})}   |   ${list.length} test${list.length > 1 ? 's' : ''}, oldest first`, L, 82, 10, false, MUTE);
+  text('Name:', L, 108, 11); doc.setDrawColor(120); doc.setLineWidth(.7); doc.line(L+38, 110, L+270, 110);
+  const note = wrap('Home practice tool, not a medical test. Screen size, distance, brightness and eye movements are not controlled the way a clinic visual field machine controls them. Compare only the same test, eye and settings.', R-L, 9.5);
+  text(note, L, 130, 9.5, false, MUTE);
+  let y = 130 + note.length*12 + 14;
+  const X = [L, 172, 272, 336, 452], head = () => { ['Date','Test','Eye','Lower-left','Other three quarters'].forEach((t,i) => text(t, X[i], y, 9.5, true, MUTE)); rule(y+6); y += 22; };
+  const short = v => v.replace('seen at ','').replace(' of the way out',' out');
+  head();
+  for (const e of list){
+    if (y > 738){ doc.addPage(); y = 60; head(); }
+    text(e.d, X[0], y, 9.5); text(MODE_NAME[e.m] || e.m, X[1], y, 9.5); text(EYE_NAME[e.e] || e.e, X[2], y, 9.5);
+    text(short(e.ll), X[3], y, 9.5, true); text(short(e.ot), X[4], y, 9.5); rule(y+7); y += 21;
+  }
+  y += 4;
+  if (list.some(e => e.m === 'kinetic')){ const t = wrap('"% out" = how far from the center toward the screen edge he first noticed the moving dot. Higher is better.', R-L, 9); if (y > 730){ doc.addPage(); y = 60; } text(t, L, y, 9, false, MUTE); }
+  const full = list.filter(e => e.x), bare = list.length - full.length;
+  if (bare){ y += 16; if (y > 740){ doc.addPage(); y = 60; } text(`${bare} test${bare > 1 ? 's have' : ' has'} no vision map because only the summary was saved at the time.`, L, y, 9, false, MUTE); }
+  full.forEach((e,i) => { if (i % 2 === 0) doc.addPage(); block(e, i % 2 ? 408 : 48); if (i % 2 === 0 && i < full.length-1) rule(392); });
+  const pages = doc.getNumberOfPages();
+  for (let p = 1; p <= pages; p++){ doc.setPage(p); text(`Side vision check   |   Page ${p} of ${pages}`, R, 770, 8.5, false, MUTE, {align:'right'}); }
+  const pad = n => String(n).padStart(2,'0');
+  doc.save(`side-vision-results-${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}.pdf`);
+
+  function block(e, top){
+    const x = e.x, r = {mode:e.m, eye:e.e, ...x}, sm = summarize(r), cx = L+122, cy = top+182, rad = 112;
+    const P = (a,f) => [cx + Math.cos(a*Math.PI/180)*f*rad, cy - Math.sin(a*Math.PI/180)*f*rad];
+    text(MODE_NAME[e.m] || e.m, L, top+16, 15, true); text(`${EYE_NAME[e.e] || e.e}   |   ${e.d}`, L, top+34, 10, false, MUTE);
+    const poly = (pts, mode) => doc.lines(pts.slice(1).map((p,i) => [p[0]-pts[i][0], p[1]-pts[i][1]]), pts[0][0], pts[0][1], [1,1], mode, true);
+    if (e.m === 'kinetic'){
+      doc.setFillColor(70,76,86); doc.circle(cx, cy, rad, 'F');
+      const pts = sm.trials.slice().sort((a,b) => a.ang-b.ang).map(t => P(t.ang, Math.max(t.seenAt||0,.02)));
+      if (pts.length > 2){ doc.setFillColor(255,244,194); doc.setDrawColor(224,180,0); doc.setLineWidth(1.2); poly(pts, 'FD'); }
+    } else [[0,'UR'],[90,'UL'],[180,'LL'],[270,'LR']].forEach(([a0,k]) => {
+      const g = sm.q[k], v = g.n ? Math.round(255 - (1-g.s/g.n)*175) : 255, pts = [[cx,cy]];
+      for (let a = 0; a <= 90; a += 3) pts.push(P(a0+a, 1));
+      doc.setFillColor(v,v,v); poly(pts, 'F');
+    });
+    doc.setDrawColor(...INK); doc.setLineWidth(1.6); doc.circle(cx, cy, rad, 'S'); doc.setLineWidth(1.2); doc.line(cx-rad, cy, cx+rad, cy); doc.line(cx, cy-rad, cx, cy+rad);
+    sm.trials.forEach(t => {
+      const [px,py] = P(t.ang, e.m === 'kinetic' ? Math.max(t.seenAt||0,.02) : t.f);
+      if (t.result === 'miss'){ doc.setDrawColor(200,30,40); doc.setLineWidth(2); doc.line(px-4,py-4,px+4,py+4); doc.line(px+4,py-4,px-4,py+4); }
+      else { doc.setFillColor(...(t.result === 'wrong' ? [255,150,20] : [35,150,85])); doc.setDrawColor(255); doc.setLineWidth(.8); if (t.result === 'wrong') doc.rect(px-3.6,py-3.6,7.2,7.2,'FD'); else doc.circle(px,py,4.2,'FD'); }
+    });
+    text('Drawn as he sees it (his left is on the left)', cx, cy+rad+16, 8.5, false, MUTE, {align:'center'});
+    const mx = L+270, W = R-mx; let my = top+74;
+    const val = k => { const g = sm.q[k], ts = sm.trials.filter(t => quad(t.ang) === k);
+      return !g.n ? 'not tested' : e.m === 'kinetic' ? `${Math.round(100*g.sum/g.n)}% out` : e.m === 'search' ? secs(ts) : `${g.s} of ${g.n} (${pct(g.s,g.n)}%)`; };
+    text(({kinetic:'How far out he first saw the dot', search:'Typical time to find the number', fingers:'Fingers counted correctly', flash:'Dots seen'})[e.m] || 'Result', mx, my, 10, true, MUTE); my += 8;
+    [['LL','Lower-left'],['UL','Upper-left'],['UR','Upper-right'],['LR','Lower-right']].forEach(([k,name]) => {
+      if (k === 'LL'){ doc.setFillColor(255,241,190); doc.rect(mx-6, my, W+6, 21, 'F'); }
+      text(name, mx, my+15, 11, k === 'LL'); text(val(k), R-6, my+15, 11, true, INK, {align:'right'}); my += 22; });
+    my += 14;
+    const count = q => sm.trials.filter(t => t.result === q).length, lines = [];
+    if (e.m === 'fingers') lines.push(`Miscounted: ${count('wrong')}. Did not see a hand: ${count('miss')}.`, 'Green dot = correct, orange square = miscounted, red X = not seen.');
+    else if (e.m === 'search') lines.push(`Level ${x.level}. Needed the hint: ${sm.trials.filter(t => t.hint).length} of ${sm.trials.length}.`, 'Green dot = found, red X = not found in 30 seconds.');
+    else { lines.push(`False taps (nothing was there): ${x.fp}.${x.fp >= 3 ? ' High, so treat this result with caution.' : ''}`, e.m === 'kinetic' ? 'Green dot = where he first saw it, red X = never tapped. Light area = seen.' : 'Green dot = seen, red X = missed. Darker quarter = more missed.'); }
+    if (x.moved) lines.push(`Repeated because his eyes moved: ${x.moved}.`);
+    lines.push(`Settings: ${({30:'large',18:'medium',10:'small'})[x.size]} targets, ${x.color === 'mixed' ? 'mixed colors' : ({'#ffffff':'white','#ffcc00':'yellow','#ff5a5f':'red'})[x.color] || 'one color'}, ${x.pace} pace${x.w ? `, ${x.w} x ${x.h} screen` : ''}.`);
+    for (const l of lines){ const w = wrap(l, W, 9.5); text(w, mx, my, 9.5); my += w.length*12 + 5; }
+  }
+}
+$('hbody').addEventListener('click', e => {
+  const b = e.target.closest('button[data-i]'); if (!b) return;
+  const h = loadHist()[+b.dataset.i]; if (!h || !h.x) return;
+  render({mode:h.m, eye:h.e, started:new Date(h.x.ts), ...h.x}, false);
 });
 drawHist();
 
