@@ -130,7 +130,7 @@ details{border-top:1px solid var(--line);padding:4px 0}details:first-of-type{mar
   <div id="msg"></div><div id="ans"></div>
 </section>
 
-<script src="../data.js"></script>
+<script src="../data.js?v=921d5b04"></script>
 <script>
 {
 const $ = id => document.getElementById(id), KEY = 'visiontraining-v1', D_MM = 420, RAD = 2.5, BLOCK = 100, REST = 50;
@@ -300,7 +300,7 @@ function end(){
   else if (r.kind !== 'demo' && r.n){ const s = spot(); db.hist.push({ts:r.started, kind:r.kind, task:r.task, x:s.x, y:s.y, n:r.n, ok:r.ok, lv:r.lv, thr:r.task === 'motion' ? threshold(r.lv) : null, end:r.range, chk:r.chk, chkN:r.chkN, rep:r.rep}); }
   if (r.kind !== 'demo') store(); draw();
   if (r.kind === 'demo' && r.n) $('why').textContent = `Practice run: ${r.ok} of ${r.n} right. Not saved.`;
-  if (r.kind === 'map' && r.n && !r.rows.every(x => x.end)) $('why').textContent = 'Stopped before the border was found, so nothing was saved. Start it again when he is ready.';
+  if (r.kind === 'map' && r.n && !r.rows.every(x => x.end)) $('why').textContent = 'Stopped before the spot was found, so nothing was saved. Start it again when he is ready.';
   $('today').scrollIntoView({block:'start'});
 }
 
