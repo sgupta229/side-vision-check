@@ -1,0 +1,59 @@
+/* Export, backup and restore for both pages. They share this browser's storage, so one file covers everything. */
+window.VisionData = (() => {
+  const TESTS = 'sidevision-history-v1', TRAIN = 'visiontraining-v1', LAST = 'vision-last-backup';
+  const get = (k, d) => { try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch(e){ return d; } };
+  const put = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+  const pad = n => String(n).padStart(2,'0'), day = t => { const d = new Date(t); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }, clock = t => { const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+  const when = e => e.x && e.x.ts || Date.parse(String(e.d).replace(/\s/g,' ')) || 0;
+  const EYE = {left:'Left', right:'Right', both:'Both'};
+  function download(text, name, type){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+  const num = s => { s = String(s); const p = s.match(/\((\d+(?:\.\d+)?)%\)/) || s.match(/\d+(?:\.\d+)?/); return p ? +(p[1] || p[0]) : ''; };
+  const NAME = {flash:['Flashing dots','% seen'], fingers:['Count the fingers','% correct'], kinetic:['Moving dot','% of the way out'], search:['Find the number','seconds (lower is better)'], edge:['Push the edge','% right']};
+  function rows(){
+    const out = [];
+    for (const e of get(TESTS, [])){
+      const t = when(e), x = e.x || {}, base = [t, EYE[e.e] || e.e];
+      if (e.m === 'limit' && x.dirs) x.dirs.forEach((d,i) => { if (d.n) out.push([...base, `Color at the edge: ${['left','diagonal','down'][i]}`, d.lim, 'degrees from the cross', '', d.n, `${x.chk} of ${x.chkN}`, `${d.atMax ? 'Reached the edge of the screen. ' : ''}${x.full ? '' : 'Stopped early. '}${x.dist} cm away. Stronger side ${x.cmp[0]} of ${x.cmp[1]} right.`]); });
+      else { const n = NAME[e.m] || [e.m,'']; out.push([...base, n[0], num(e.ll), n[1], /\d/.test(e.ot) ? num(e.ot) : '', x.done ? x.done.length : x.counted || '', x.chkN ? `${x.chk} of ${x.chkN}` : '', [e.fp && e.fp !== '—' ? `False taps ${e.fp}.` : '', x.pace ? `Pace ${x.pace}.` : '', x.level && e.m === 'search' ? `Level ${x.level}.` : ''].filter(Boolean).join(' ')]); }
+    }
+    for (const h of get(TRAIN, {hist:[]}).hist || []){
+      const good = h.kind === 'good', nm = `${h.task === 'motion' ? 'Motion' : 'Stripes'} ${good ? 'check, stronger side' : 'training'}`, sp = `Spot ${h.x} degrees out, ${h.y} down.`, ck = h.chkN ? `${h.chk} of ${h.chkN}` : '';
+      out.push([h.ts, 'Both', nm, Math.round(100*h.ok/h.n), '% right', '', h.n, ck, sp]);
+      if (h.task === 'motion' && h.thr != null) out.push([h.ts, 'Both', nm+': scatter limit', h.thr, 'degrees (higher is better)', '', h.n, ck, sp]);
+    }
+    return out.sort((a,b) => a[0]-b[0]);
+  }
+  function csv(){
+    const r = rows(); if (!r.length) return 'Nothing to export yet.';
+    const q = v => /[",\n]/.test(v = String(v)) ? `"${v.replace(/"/g,'""')}"` : v;
+    const head = ['Date','Time','Eye','Activity','Result','Unit','Other areas or stronger side','Tries','Numbers read on the cross','Notes'];
+    download('\ufeff'+[head, ...r.map(([t,...c]) => [t ? day(t) : '', t ? clock(t) : '', ...c])].map(l => l.map(q).join(',')).join('\r\n'), `vision-results-${day(Date.now())}.csv`, 'text/csv');
+    return `Exported ${r.length} rows. Open it in Excel, Numbers or Google Sheets.`;
+  }
+  const count = () => get(TESTS, []).length+(get(TRAIN, {hist:[]}).hist || []).length;
+  function backup(){
+    const n = count(); if (!n) return 'Nothing to back up yet.';
+    download(JSON.stringify({kind:'vision-backup', v:2, made:Date.now(), tests:get(TESTS, []), training:get(TRAIN, null)}), `vision-backup-${day(Date.now())}.json`, 'application/json');
+    put(LAST, {t:Date.now(), n}); return `Backed up ${n} results. Keep the file somewhere safe, like Google Drive or email.`;
+  }
+  /* adds what is missing and never removes anything already here */
+  async function restore(file){
+    let d; try{ d = JSON.parse(await file.text()); }catch(e){ throw new Error('That file is not a backup from this site.'); }
+    if (d && d.v === 1 && Array.isArray(d.hist)) d = {kind:'vision-backup', tests:[], training:d};
+    if (!d || d.kind !== 'vision-backup' || !Array.isArray(d.tests) || d.training && !Array.isArray(d.training.hist)) throw new Error('That file is not a backup from this site.');
+    const before = count(), join = (a, b, id) => { const s = new Set(a.map(id)); return a.concat(b.filter(v => !s.has(id(v)) && s.add(id(v)))); };
+    put(TESTS, join(get(TESTS, []), d.tests, e => `${when(e)}|${e.m}|${e.e}|${e.ll}`).sort((a,b) => when(b)-when(a)));
+    if (d.training){ const mine = get(TRAIN, null), last = v => v && v.hist.length ? v.hist[v.hist.length-1].ts : 0, keep = last(mine) >= last(d.training) && mine && mine.spots ? mine : d.training;
+      put(TRAIN, {...keep, hist:join(mine ? mine.hist : [], d.training.hist, h => `${h.ts}|${h.kind}|${h.task}`).sort((a,b) => a.ts-b.ts)}); }
+    return count()-before;
+  }
+  function due(){ const l = get(LAST, null), n = count(); return !n ? '' : !l ? 'No backup yet. Results exist only in this browser.' : n > l.n && Date.now()-l.t > 7*864e5 ? `Last backup: ${day(l.t)}. ${n-l.n} new results since then.` : ''; }
+  /* wires up three buttons, a file input and a message line */
+  function wire(ids){
+    const $ = id => document.getElementById(id), msg = $(ids.msg), say = t => { msg.textContent = t; };
+    const back = sessionStorage.getItem('vision-restored'); if (back !== null){ sessionStorage.removeItem('vision-restored'); say(+back ? `Restored. ${back} results added.` : 'Everything in that file was already here.'); } else { const d = due(); if (d) say(d); }
+    $(ids.csv).addEventListener('click', () => say(csv())); $(ids.save).addEventListener('click', () => say(backup())); $(ids.load).addEventListener('click', () => $(ids.file).click());
+    $(ids.file).addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try{ const n = await restore(f); sessionStorage.setItem('vision-restored', n); location.reload(); }catch(err){ say(err.message); } });
+  }
+  return {wire, rows};
+})();

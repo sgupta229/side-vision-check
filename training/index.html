@@ -77,8 +77,8 @@ details{border-top:1px solid var(--line);padding:4px 0}details:first-of-type{mar
   <section>
     <h2>Progress</h2>
     <div class="card" id="prog"></div>
-    <div class="row noprint"><button id="print">Print or save as PDF</button><button id="save">Download backup</button><button id="load">Restore backup</button><input type="file" id="file" accept=".json,application/json" hidden></div>
-    <p class="mute noprint" id="filemsg" style="margin-top:8px">Download a backup every week or so. Clearing the browser's data erases everything here.</p>
+    <div class="row noprint"><button id="csv">Export spreadsheet</button><button id="print">Print or save as PDF</button><button id="save">Download backup</button><button id="load">Restore backup</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+    <p class="mute noprint" id="filemsg" style="margin-top:8px">The spreadsheet and backup include the tests from the main page too. Back up weekly.</p>
   </section>
 
   <details class="noprint"><summary>The full schedule</summary>
@@ -145,6 +145,7 @@ details{border-top:1px solid var(--line);padding:4px 0}details:first-of-type{mar
   <div id="msg"></div><div id="ans"></div>
 </section>
 
+<script src="../data.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id), KEY = 'visiontraining-v1', D_MM = 420, RAD = 2.5, BLOCK = 100, REST = 50;
@@ -315,7 +316,7 @@ function end(){
   if (!R) return; clear(); const r = R; R = null; $('test').classList.remove('on'); $('msg').style.display = 'none';
   try{ if (document.fullscreenElement) document.exitFullscreen(); }catch(e){}
   if (r.kind === 'map'){ if (r.rows.every(x => x.end)){ db.spots = {ts:r.started, found:r.rows.filter(x => x.end === 'found').map(x => ({x:x.x, y:x.y})).sort((a,b) => Math.hypot(a.x,a.y)-Math.hypot(b.x,b.y)), rows:r.rows.map(x => ({y:x.y, x:x.x, end:x.end}))}; db.spot = 0; } }
-  else if (r.kind !== 'demo' && r.n){ const s = spot(); db.hist.push({ts:r.started, kind:r.kind, task:r.task, x:s.x, y:s.y, n:r.n, ok:r.ok, lv:r.lv, end:r.range, chk:r.chk, chkN:r.chkN, rep:r.rep}); }
+  else if (r.kind !== 'demo' && r.n){ const s = spot(); db.hist.push({ts:r.started, kind:r.kind, task:r.task, x:s.x, y:s.y, n:r.n, ok:r.ok, lv:r.lv, thr:r.task === 'motion' ? threshold(r.lv) : null, end:r.range, chk:r.chk, chkN:r.chkN, rep:r.rep}); }
   if (r.kind !== 'demo') store(); draw();
   if (r.kind === 'demo' && r.n) $('why').textContent = `Practice run: ${r.ok} of ${r.n} right. Not saved.`;
   if (r.kind === 'map' && r.n && !r.rows.every(x => x.end)) $('why').textContent = 'Stopped before the border was found, so nothing was saved. Start it again when he is ready.';
@@ -340,11 +341,7 @@ addEventListener('keydown', e => { if (!R) return; const k = e.key;
   if ((e.code === 'Space' || k === 'Enter') && R.phase === 'intro'){ e.preventDefault(); return tap(); }
   const v = {ArrowLeft:'-1', ArrowRight:'1'}[k] || (['2','4','7'].includes(k) ? k : null); if (v){ e.preventDefault(); answer(v); } });
 $('print').addEventListener('click', () => print());
-$('save').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(db)], {type:'application/json'})); a.download = `vision-training-backup-${dayKey(Date.now())}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); });
-$('load').addEventListener('click', () => $('file').click());
-$('file').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  try{ const d = JSON.parse(await f.text()); if (d.v !== 1 || !Array.isArray(d.hist)) throw 0; if (d.hist.length < db.hist.length && $('filemsg').dataset.sure !== f.name){ $('filemsg').dataset.sure = f.name; $('filemsg').textContent = `That backup has fewer blocks (${d.hist.length}) than this browser (${db.hist.length}). Choose the same file again to replace what's here.`; return; }
-    db = d; store(); draw(); $('filemsg').textContent = `Restored ${d.hist.length} blocks.`; }catch(err){ $('filemsg').textContent = 'That file is not a backup from this page.'; } });
+VisionData.wire({csv:'csv', save:'save', load:'load', file:'file', msg:'filemsg'});
 draw();
 }
 </script>

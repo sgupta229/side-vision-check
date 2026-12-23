@@ -218,7 +218,8 @@ th{color:var(--mute);font-weight:700}
   <h2>History</h2>
   <p style="color:var(--mute);margin:0 0 12px;font-size:15px">Saved only in this browser on this device. Tap View to reopen a full result, or tick the tests you want and export them as a PDF. Scores bounce around from day to day, and practice alone raises them, so look at the trend over several weeks. Use the same screen, distance and settings each time.</p>
   <div class="scroll"><table class="stack"><thead><tr><th><label class="tick"><input type="checkbox" id="all" aria-label="Select all tests"></label></th><th>Date</th><th>Test</th><th>Eye</th><th>Lower-left</th><th>Other three quarters</th><th>False taps</th><th>Details</th></tr></thead><tbody id="hbody"></tbody></table></div>
-  <p style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button id="export" class="go" style="font-size:17px;padding:10px 22px" disabled>Export PDF</button><button id="clear" style="font-size:14px;min-height:40px">Clear history</button></p>
+  <p style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button id="export" class="go" style="font-size:17px;padding:10px 22px" disabled>Export PDF</button><button id="csv">Export spreadsheet</button><button id="bsave">Download backup</button><button id="bload">Restore backup</button><input type="file" id="bfile" accept=".json,application/json" hidden><button id="clear" style="font-size:14px;min-height:40px">Clear history</button></p>
+  <p id="bmsg" style="color:var(--mute);margin:8px 0 0;font-size:15px">The spreadsheet and backup include the training page too. Back up weekly.</p>
 </section>
 
 <style>
@@ -243,6 +244,7 @@ th{color:var(--mute);font-weight:700}
   </div>
 </footer>
 
+<script src="data.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -592,7 +594,7 @@ $('copy').addEventListener('click', async () => {
 /* ---------- history ---------- */
 const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function loadHist(){ try{ return JSON.parse(localStorage.getItem(HKEY) || '[]'); }catch(e){ return []; } }
-function addHistory(en){ const h = loadHist(); h.unshift(en); try{ localStorage.setItem(HKEY, JSON.stringify(h.slice(0,200))); }catch(e){} drawHist(h); }
+function addHistory(en){ const h = loadHist(); h.unshift(en); try{ localStorage.setItem(HKEY, JSON.stringify(h.slice(0,1500))); }catch(e){} drawHist(h); }
 function drawHist(h = loadHist()){
   const cell = (label, html, cls='') => `<td data-l="${label}"${cls ? ` class="${cls}"` : ''}>${html}</td>`;
   $('hbody').innerHTML = h.length ? h.map((x,i) => '<tr>'
@@ -1072,6 +1074,7 @@ $('hbody').addEventListener('click', e => {
 });
 drawHist();
 paint();
+VisionData.wire({csv:'csv', save:'bsave', load:'bload', file:'bfile', msg:'bmsg'});
 
 window.claude?.hot?.snapshot?.(() => ({S}));
 window.claude?.hot?.ready?.(d => { if (d && d.S){ Object.assign(S, d.S); paint(); } });
