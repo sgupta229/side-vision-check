@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Side vision training plan</title>
+<meta name="description" content="A daily home training plan for lower-left vision loss, with motion and stripe exercises set up like published lab studies.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#12151b);--ink:light-dark(#15181d,#eef0f3);--mute:light-dark(#5a6270,#a3abb8);--card:light-dark(#fff,#1c2028);--line:light-dark(#dcd6ca,#2c323d);--acc:#ffcc00;--hand:light-dark(#fff1de,#33271a);--handline:light-dark(#d9822b,#e09a4e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+main{max-width:900px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:0 0 8px}h2{font-size:26px;line-height:1.15;margin:38px 0 10px}h3{font-size:19px;margin:0 0 6px}
+p{margin:0 0 12px}a{color:inherit}.mute{color:var(--mute);font-size:15px}
+button{font:inherit;cursor:pointer;min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.go{background:var(--acc);color:#15181d;border-color:var(--acc);font-weight:700;font-size:20px;padding:14px 28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:0 0 14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:7px 0;cursor:pointer}.chk input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:#c79a00}
+.week{display:flex;gap:6px;margin:12px 0 0}.week span{flex:1;max-width:58px;text-align:center;border-radius:10px;border:1px solid var(--line);padding:5px 0;font-size:14px;line-height:1.25}.week .on{background:#2fb36d;color:#0c1a12;border-color:#2fb36d;font-weight:700}
+.track{height:16px;border-radius:8px;background:var(--line);overflow:hidden;margin:8px 0}.track i{display:block;height:100%;background:#2fb36d}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute)}
+.hand{background:var(--hand);border:2px solid var(--handline)}.tag{display:inline-block;background:var(--handline);color:#1d1206;font-weight:700;font-size:14px;border-radius:8px;padding:2px 10px;margin-bottom:8px}
+.hand li,.card li{margin-bottom:7px}.card ul,.card ol{margin:0;padding-left:20px}
+#box{height:80px;max-width:100%;background:#ffcc00;border-radius:12px;border:1px solid #0004}
+#test{position:fixed;inset:0;background:#808080;z-index:9;display:none;user-select:none;-webkit-user-select:none;touch-action:manipulation;color:#111}
+#test.on{display:block}#cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#fix{position:absolute;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:#c40000;pointer-events:none}
+#num{position:absolute;transform:translate(-50%,-50%);font-size:22px;font-weight:700;line-height:1;display:none;pointer-events:none}
+#msg{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:min(90vw,560px);text-align:center;font-size:21px;line-height:1.5}
+#ans{position:absolute;left:50%;bottom:7vh;transform:translateX(-50%);display:none;gap:14px;text-align:center}#ans button{min-width:120px;min-height:74px;font-size:26px;font-weight:700;background:#e6e6e6;color:#111;border-color:#444}
+.bar{position:absolute;top:10px;right:10px;display:flex;gap:8px;z-index:2}.bar button{background:#6d6d6d;color:#fff;border-color:#555;font-size:14px}
+#pg{position:absolute;left:12px;top:12px;font-size:14px;color:#2b2b2b}
+@media print{body{background:#fff;color:#000}.noprint,#test{display:none!important}.card{border-color:#999;break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+  <p class="mute noprint"><a href="../">← Side vision check (tests)</a></p>
+  <h1>Side vision training plan</h1>
+  <p>Two exercises copied as closely as possible from published lab training for vision loss after a stroke in the back of the brain. He looks at a red spot and answers questions about something shown in his weak lower-left area.</p>
+  <p class="mute">A home practice tool, not a medical device or a proven treatment. Everything is saved only in this browser, so always use the same one.</p>
+
+  <div class="card noprint" id="gate">
+    <h3>Before the first day</h3>
+    <label class="chk"><input type="checkbox" data-c="doc"><span><b>His doctors know about this plan and say it's OK.</b> Ask: is the vision loss from the eye or the brain? Any seizure risk with moving patterns on a screen? The studies left out people with eye disease, so if the damage is in the eye, this plan doesn't fit him.</span></label>
+    <label class="chk"><input type="checkbox" data-c="field"><span>He has had a formal visual field test, to compare with later.</span></label>
+    <label class="chk"><input type="checkbox" data-c="chin"><span>There is a chin rest (or a firm stack of books) that holds his eyes 16.5 inches (42 cm) from the screen.</span></label>
+  </div>
+
+  <section id="today" class="noprint">
+    <h2>Today</h2>
+    <div class="card">
+      <div id="status"></div>
+      <div class="row" style="margin-top:12px"><button class="go" id="next">Next</button><button id="demo">Try it yourself (not saved)</button></div>
+      <p class="mute" id="why" style="margin:10px 0 0"></p>
+      <div class="week" id="week"></div>
+    </div>
+    <div class="card" id="calcard">
+      <h3>Screen size</h3>
+      <p>Hold a bank card flat against the yellow box. Drag the slider until the box is as wide as the card, then press Done. Use this same screen every day.</p>
+      <div id="box"></div>
+      <p style="margin:10px 0"><label>Box width <input type="range" id="cw" min="200" max="720" style="width:min(100%,420px);vertical-align:middle;accent-color:#c79a00"></label></p>
+      <button id="caldone">Done</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Progress</h2>
+    <div class="card" id="prog"></div>
+    <div class="row noprint"><button id="print">Print or save as PDF</button><button id="save">Download backup</button><button id="load">Restore backup</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+    <p class="mute noprint" id="filemsg" style="margin-top:8px">Download a backup every week or so. Clearing the browser's data erases everything here.</p>
+  </section>
+
+  <section class="noprint">
+    <h2>The plan</h2>
+    <div class="scroll card"><table>
+      <tr><th>When</th><th>On this page</th><th>In person</th></tr>
+      <tr><td><b>Before day 1</b></td><td>Set the screen size</td><td>Doctors' OK, formal field test, chin rest</td></tr>
+      <tr><td><b>Day 1</b></td><td>Find his border (about 10 min). Good-side check (about 5 min)</td><td>Someone sits beside him</td></tr>
+      <tr><td><b>First 10 training days</b></td><td>Motion training: 100 tries a day, then 200 from the sixth day</td><td>Table search, 10 min, 3 days a week</td></tr>
+      <tr><td><b>After that, up to 6 months</b></td><td>Motion training: 300 tries a day (15–25 min), 5 days a week. Good-side check every 2 weeks</td><td>Table search, 10 min, 3 days a week</td></tr>
+      <tr><td><b>About every 3 months</b></td><td>Print the progress page for his doctors</td><td>Formal field test. This is the only real proof of change</td></tr>
+    </table></div>
+    <p>The build-up over the first 10 days is ours, to protect him from fatigue. The studies went straight to 300. Split the day's tries into blocks with breaks. If he is tired or upset, stop; a missed day is fine.</p>
+    <p><b>When to stop the plan:</b> headache, dizziness, or anything that looks like a seizure (stop and call his doctor). Sudden new vision loss, weakness, confusion or trouble speaking is an emergency: call 911.</p>
+  </section>
+
+  <section class="noprint">
+    <h2>Which exercise</h2>
+    <div class="card"><h3>Motion (use this one)</h3><p>A patch of small black dots drifts left or right for half a second. He says which way. As he improves, the dots scatter more. It's the exercise used in the randomized trial.</p>
+      <h3>Stripes (the alternative)</h3><p>A striped patch appears for half a second. He says if the stripes run up and down or side to side. Switch to it if moving dots bother him. Don't mix the two in one sitting.</p>
+      <div class="row"><button data-t="motion">Motion</button><button data-t="stripes">Stripes</button></div></div>
+    <div class="card"><h3>Training spot</h3><p id="spottxt"></p><div class="row"><button id="remap">Find his border again</button><button id="swap">Use the other spot</button></div>
+      <p class="mute" style="margin:10px 0 0">The page moves the spot 1 degree further out by itself after 5 training days in a row at the study's passing score.</p></div>
+  </section>
+
+  <section class="noprint">
+    <h2>What can't be done on a screen</h2>
+    <div class="card hand"><span class="tag">IN PERSON, NEEDED FOR THIS PLAN</span><ul>
+      <li><b>Chin rest.</b> The spot only stays in the right place if his head does. A tabletop chin rest is best.</li>
+      <li><b>A person watching his eyes.</b> The studies confirmed gains later with a lab eye tracker. At home, sit facing him and press X when his eyes leave the red spot. Film one block on a phone each week and count the glances.</li>
+      <li><b>Formal visual field test</b> at an eye clinic, before and during. Scores on this page can rise from practice or glancing.</li></ul></div>
+    <div class="card hand"><span class="tag">IN PERSON, AT HOME WITH PROPS</span>
+      <h3>Table search: 10 minutes, 3 days a week</h3>
+      <p>You need: a deck of cards, a handful of dice, a timer. He <b>should</b> move his eyes here.</p><ol>
+      <li>Spread 20 cards face up across a table, with more on his left and close to him. Name a target: "all the red sevens", "every heart".</li>
+      <li>He starts at the bottom-left corner and sweeps across, head still. Time it.</li>
+      <li>Do 5 rounds with new layouts. Then scatter 10 dice and have him find every 4.</li></ol>
+      <p class="mute" style="margin:10px 0 0">The three-patient report used timed card and dice searches but doesn't describe the steps, so these are ours. A larger trial of scanning practice found it no better than a sham exercise, though both groups improved.</p></div>
+    <div class="card hand"><span class="tag">ONLY WITH A VISION THERAPIST</span>
+      <p>The same report also used Brock's string, Hart charts, eccentric circles and red-blue glasses, over ten one-hour sessions with a therapist and an optometrist. Those train the two eyes to work together. They need an exam first to know if he has that problem, so <b>we can't reproduce them here or safely guess them at home</b>. Ask his neuro-ophthalmologist for a referral if he sees double or loses his place reading.</p></div>
+  </section>
+
+  <section class="noprint">
+    <h2>How close is this to the research?</h2>
+    <div class="scroll card"><table>
+      <tr><th></th><th>Studies</th><th>This page</th></tr>
+      <tr><td>Patch</td><td>5° circle, half a second</td><td>Same</td></tr>
+      <tr><td>Dots</td><td>Black on gray, 0.06° wide, 2.6 per square degree, 10° per second, each lasting a quarter second</td><td>Same (dots at least 2 pixels wide)</td></tr>
+      <tr><td>Stripes</td><td>1 stripe pair per degree, 95% contrast, up-down or side-to-side</td><td>Same, contrast kept at 95%</td></tr>
+      <tr><td>Getting harder</td><td>3 right in a row: directions spread by 40° more. 1 wrong: 40° less</td><td>Same</td></tr>
+      <tr><td>Where</td><td>First place he drops to guessing, one or two spots</td><td>Same idea, one spot, with a shorter search</td></tr>
+      <tr><td>Moving further out</td><td>1° after 5 sessions in a row at the passing score</td><td>Same</td></tr>
+      <tr><td>Amount</td><td>300 tries per spot per day, 5+ days a week, for months</td><td>Same after a 10-day build-up</td></tr>
+      <tr><td>Head and distance</td><td>Chin rest, 42 cm</td><td><b>You supply it</b></td></tr>
+      <tr><td>Screen brightness</td><td>Calibrated</td><td><b>Not controlled</b></td></tr>
+      <tr><td>Eyes on the spot</td><td>Told to fixate at home, checked in the lab with an eye tracker</td><td><b>You watching</b>, plus a number that sometimes replaces the spot (our addition)</td></tr>
+      <tr><td>Who</td><td>Stroke in the brain's vision area. No eye disease, neglect or other brain disease</td><td><b>Ask his doctors</b></td></tr>
+    </table></div>
+    <h3 style="margin-top:20px">Does it work?</h3>
+    <p>Unclear. In a small, non-randomized study, 17 people who trained improved more on clinic field tests than 5 who didn't (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5419988">Cavanaugh &amp; Huxlin, 2017</a>). In a 48-person randomized trial, six months of training on the weak side was not clearly better than the same training on the good side (<a href="https://pubmed.ncbi.nlm.nih.gov/33242498/">Cavanaugh et al., 2021</a>). Even an exact copy might not help him.</p>
+    <p class="mute">Settings: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4145170">Das et al., 2014</a> and <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7296857">Saionz et al., 2020</a>. In-person work: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6452491/">Axelsson et al., 2019</a> and the scanning trial, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12446690/">SEARCH, 2025</a>.</p>
+  </section>
+</main>
+
+<section id="test" aria-label="Exercise">
+  <canvas id="cv"></canvas><div id="fix"></div><div id="num"></div><div id="pg"></div>
+  <div class="bar"><button id="moved">Eyes moved (X)</button><button id="stop">Stop (Esc)</button></div>
+  <div id="msg"></div><div id="ans"></div>
+</section>
+
+<script>
+{
+const $ = id => document.getElementById(id), KEY = 'visiontraining-v1', D_MM = 420, RAD = 2.5, BLOCK = 100, REST = 50;
+let db = {v:1, card:428, cal:false, checks:{}, task:'motion', spots:null, spot:0, hist:[]};
+try{ Object.assign(db, JSON.parse(localStorage.getItem(KEY) || '{}')); }catch(e){}
+const store = () => { try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){ $('filemsg').textContent = 'This browser is not saving results. Check that private browsing is off.'; } };
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dayKey = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+const shortDay = k => new Date(k+'T12:00').toLocaleDateString([], {month:'short', day:'numeric'});
+
+/* ---------- scoring ---------- */
+const chance = (x, a, b) => .5+.48*Math.exp(-Math.pow(x/a, b));
+/* widest spread of directions (0-360 degrees) at which he is still right 75% of the time, from a Weibull fit */
+function threshold(lv){
+  const p = Object.entries(lv).map(([x,[k,n]]) => [+x,k,n]); if (!p.length) return 0;
+  let best = -Infinity, A = 20, B = 2;
+  for (let a = 8; a <= 480; a += 4) for (const b of [1.5,2,3,4,6]){ let s = 0; for (const [x,k,n] of p){ const q = chance(x,a,b); s += k*Math.log(q)+(n-k)*Math.log(1-q); } if (s > best+1e-9){ best = s; A = a; B = b; } }
+  const zero = lv[0]; if (zero && zero[1] >= 15 && zero[0]/zero[1] < .7) return 0;
+  return Math.round(Math.min(360, A*Math.pow(Math.log(.48/.25), 1/B)));
+}
+const spot = () => db.spots && db.spots.found[db.spot];
+const same = (h, s) => s && h.x === s.x && h.y === s.y;
+function days(task, s){
+  const m = new Map();
+  for (const h of db.hist) if (h.kind === 'train' && h.task === task && (!s || same(h,s))){ const k = dayKey(h.ts), d = m.get(k) || {k, n:0, ok:0, lv:{}, x:h.x, y:h.y}; d.n += h.n; d.ok += h.ok; for (const l in h.lv){ d.lv[l] = d.lv[l] || [0,0]; d.lv[l][0] += h.lv[l][0]; d.lv[l][1] += h.lv[l][1]; } m.set(k,d); }
+  return [...m.values()].sort((a,b) => a.k < b.k ? -1 : 1).map(d => ({...d, pct:Math.round(100*d.ok/d.n), thr:task === 'motion' ? threshold(d.lv) : null}));
+}
+const goodRef = () => { const g = db.hist.filter(h => h.kind === 'good' && h.task === db.task && h.n >= 60 && same(h, spot())).pop(); return g ? {...g, thr:threshold(g.lv), pct:Math.round(100*g.ok/g.n)} : null; };
+const lastGood = () => db.hist.filter(h => h.kind === 'good' && h.task === db.task && h.n >= 60).pop();
+const passed = (d, ref) => d.n >= 100 && (db.task === 'motion' ? d.pct > 75 && ref && d.thr >= ref.thr-40 : d.pct > 80);
+function trainedDays(before){ const m = {}; for (const h of db.hist) if (h.kind === 'train') m[dayKey(h.ts)] = (m[dayKey(h.ts)]||0)+h.n; return Object.keys(m).filter(k => m[k] >= 80 && (!before || k < before)); }
+const goal = () => { const n = trainedDays(dayKey(Date.now())).length; return n < 5 ? 100 : n < 10 ? 200 : 300; };
+const doneToday = () => { const t = dayKey(Date.now()); return db.hist.filter(h => h.kind === 'train' && dayKey(h.ts) === t).reduce((a,h) => a+h.n, 0); };
+function maybeMove(){
+  const s = spot(); if (!s) return; const t = dayKey(Date.now()), d = days(db.task, s).filter(x => x.k < t).slice(-5), ref = goodRef();
+  if (d.length < 5 || !d.every(x => passed(x, ref)) || doneToday()) return;
+  const mx = geo(screen.width, screen.height).maxX; if (s.x+1 > mx){ s.edge = true; store(); return; }
+  s.moves = (s.moves||0)+1; s.x = +(s.x+1).toFixed(1); s.movedOn = t; store();
+}
+
+/* ---------- what's next ---------- */
+function step(){
+  if (!db.cal) return {id:'cal', label:'Set the screen size', why:'Use the yellow box below.'};
+  if (!db.checks.doc) return {id:'gate', label:'Next: find his border', why:"First tick the doctors' box above. You can try it yourself without that.", off:true};
+  if (!db.spots) return {id:'map', label:'Next: find his border', why:'About 10 minutes. It finds where he drops to guessing, which is where training happens.'};
+  if (!spot()) return {id:'map', label:'Find his border again', why:'He never dropped to guessing on this screen, in either row. That means this training has nowhere to work: the study trained only places where people were guessing. That is good news about this part of his vision. Show this to his doctors.'};
+  const g = lastGood();
+  if (!g || !goodRef() && db.task === 'motion' && !g || Date.now()-g.ts > 14*864e5 && !doneToday()) return {id:'good', label:'Next: good-side check', why:'100 tries on his stronger side, about 5 minutes. It sets the score he is aiming for.'};
+  if (!goodRef()) return {id:'good', label:'Next: good-side check', why:'The training spot moved, so the target score needs a fresh check on his stronger side.'};
+  const n = doneToday(), want = goal();
+  if (n < want) return {id:'train', label:n ? `Next block (${Math.min(BLOCK, want-n)} tries)` : 'Start today\'s training', why:n ? 'Take a break of a few minutes first.' : `${db.task === 'motion' ? 'He says which way the dots drift: left or right.' : 'He says which way the stripes run.'} It will feel like guessing at first. That's expected.`};
+  return {id:'train', label:'Extra block (optional)', why:'Done for today. More is not needed.', done:true};
+}
+function draw(){
+  maybeMove();
+  document.querySelectorAll('[data-c]').forEach(b => b.checked = !!db.checks[b.dataset.c]);
+  document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === db.task));
+  $('box').style.width = db.card+'px'; $('cw').value = db.card; $('calcard').style.display = db.cal ? 'none' : '';
+  const s = step(), n = doneToday(), want = goal(), sp = spot();
+  $('next').textContent = s.label; $('next').disabled = !!s.off || s.id === 'cal'; $('next').className = s.done ? '' : 'go'; $('why').textContent = s.why;
+  $('status').innerHTML = sp && db.cal ? `<h3>${n >= want ? 'Done for today' : `Today's goal: ${want} tries`}</h3><div class="track"><i style="width:${Math.min(100,100*n/want)}%"></i></div><div class="mute">${n} of ${want} done${sp.movedOn === dayKey(Date.now()) ? ' • The spot moved 1° further out today.' : ''}</div>` : '<h3>Getting ready</h3>';
+  const now = new Date(), mon = new Date(now); mon.setDate(now.getDate()-(now.getDay()+6)%7); const td = trainedDays();
+  let c = 0; $('week').innerHTML = [0,1,2,3,4,5,6].map(i => { const d = new Date(mon); d.setDate(mon.getDate()+i); const on = td.includes(dayKey(d)); c += on; return `<span class="${on ? 'on' : ''}">${'MTWTFSS'[i]}<br>${on ? '✓' : '·'}</span>`; }).join('');
+  $('week').title = `${c} of 5 days this week`;
+  $('spottxt').innerHTML = sp ? `<b>${sp.x}° to the left and ${sp.y}° down</b> from the red spot.${sp.moves ? ` It has moved out ${sp.moves}° since the start.` : ''}${sp.edge ? ' It has reached the edge of this screen.' : ''}` : 'Not found yet.';
+  $('swap').style.display = db.spots && db.spots.found.length > 1 ? '' : 'none'; $('remap').disabled = !db.spots || !db.checks.doc;
+  drawProgress();
+}
+function drawProgress(){
+  const s = spot(), all = days(db.task), ref = goodRef(), motion = db.task === 'motion', pr = $('prog');
+  if (!all.length){ pr.innerHTML = '<p class="mute" style="margin:0">Nothing yet. Each training day will show up here.</p>'; return; }
+  const V = d => motion ? d.thr : d.pct, W = 640, H = 200, L = 44, lo = motion ? 0 : 40, hi = motion ? 360 : 100, X = i => L+14+(all.length > 1 ? i*(W-L-30)/(all.length-1) : 0), Y = v => H-26-(v-lo)*(H-44)/(hi-lo);
+  let g = ''; for (const v of motion ? [0,90,180,270,360] : [40,60,80,100]) g += `<line x1="${L}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-7}" y="${Y(v)+4}" text-anchor="end" font-size="13" fill="currentColor">${v}${motion ? '°' : '%'}</text>`;
+  const tgt = motion ? ref && ref.thr-40 : 80; if (tgt) g += `<line x1="${L}" x2="${W}" y1="${Y(Math.max(lo,tgt))}" y2="${Y(Math.max(lo,tgt))}" stroke="#2fb36d" stroke-width="2" stroke-dasharray="7 5"/>`;
+  g += `<polyline points="${all.map((d,i) => X(i)+','+Y(V(d))).join(' ')}" fill="none" stroke="#c79a00" stroke-width="3"/>`+all.map((d,i) => `<circle cx="${X(i)}" cy="${Y(V(d))}" r="4.5" fill="#c79a00"/>`+(i && (all[i-1].x !== d.x || all[i-1].y !== d.y) ? `<path d="M${X(i)} ${Y(hi)}V${Y(lo)}" stroke="currentColor" stroke-dasharray="2 4"/>` : '')).join('');
+  g += `<text x="${L+6}" y="${H-5}" font-size="13" fill="currentColor">${shortDay(all[0].k)}</text>${all.length > 1 ? `<text x="${W}" y="${H-5}" text-anchor="end" font-size="13" fill="currentColor">${shortDay(all[all.length-1].k)}</text>` : ''}`;
+  const chk = db.hist.filter(h => h.kind === 'train').slice(-5), ck = chk.reduce((a,h) => a+h.chk,0), cn = chk.reduce((a,h) => a+h.chkN,0);
+  pr.innerHTML = `<h3>${motion ? 'Motion: how scattered the dots can be' : 'Stripes: percent right'}</h3><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Progress by training day" style="width:100%">${g}</svg>
+    <p class="mute">${motion ? 'Higher is better. 0° means he needs all the dots moving the same way, or is guessing.' : 'Guessing gets 50%.'} Dashed green line: the passing score. A dotted vertical line means the spot moved further out, so a dip there is normal.</p>
+    <p style="margin:0">${trainedDays().length} training days so far. Spot now: ${s ? `${s.x}° left, ${s.y}° down${s.moves ? `, moved out ${s.moves}°` : ''}` : 'not set'}. ${ref ? `Good side: ${motion ? ref.thr+'°' : ref.pct+'% right'}.` : ''} Numbers read on the red spot lately: ${ck} of ${cn}.${cn >= 6 && ck/cn < .8 ? ' <b>That is low. His eyes may be leaving the spot, so these scores may not mean much.</b>' : ''}</p>
+    <div class="scroll" style="margin-top:12px"><table><tr><th>Day</th><th>Spot</th><th>Tries</th><th>Right</th>${motion ? '<th>Scatter limit</th>' : ''}</tr>${all.slice(-10).reverse().map(d => `<tr><td>${shortDay(d.k)}</td><td>${d.x}° left, ${d.y}° down</td><td>${d.n}</td><td>${d.pct}%</td>${motion ? `<td>${d.thr}°</td>` : ''}</tr>`).join('')}</table></div>`;
+}
+
+/* ---------- geometry: degrees from the red spot, eyes 42 cm away ---------- */
+function geo(w = innerWidth, h = innerHeight){
+  const dp = D_MM*db.card/85.6, px = d => Math.tan(d*Math.PI/180)*dp, deg = p => Math.atan(p/dp)*180/Math.PI, cx = w*.92, cy = Math.max(96, h*.1);
+  const scale = (x,y) => dp*Math.PI/180/Math.pow(Math.cos(Math.hypot(x,y)*Math.PI/180), 1.5); /* pixels per degree out at the patch */
+  let maxX = 3, maxY = 3; while (maxX < 45 && px(maxX+.5)+RAD*scale(maxX+.5,5)+4 < cx) maxX += .5; while (maxY < 40 && px(maxY+.5)+RAD*scale(5,maxY+.5)+4 < h-cy) maxY += .5;
+  return {w, h, cx, cy, px, deg, scale, maxX, maxY};
+}
+
+/* ---------- running a block ---------- */
+let R = null, AC = null;
+const rnd = (a,b) => a+Math.random()*(b-a), pickOne = a => a[Math.floor(Math.random()*a.length)];
+const tone = (f, ms) => { if (!AC) return; const o = AC.createOscillator(), v = AC.createGain(), t = AC.currentTime; o.frequency.value = f; v.gain.setValueAtTime(.07, t); v.gain.exponentialRampToValueAtTime(.0001, t+ms/1000); o.connect(v).connect(AC.destination); o.start(t); o.stop(t+ms/1000); };
+const later = (fn, ms) => R.timers.push(setTimeout(fn, ms));
+const HOW = {motion:'After the red spot shows, a patch of small dots appears for a moment. <b>Which way did the dots drift, left or right?</b>', stripes:'After the red spot shows, a striped patch appears for a moment. <b>Did the stripes run up and down, or side to side?</b>'};
+function begin(kind){
+  const s = spot(), last = db.hist.filter(h => h.kind === kind && h.task === db.task && same(h,s)).pop();
+  R = {kind, task:db.task, started:Date.now(), timers:[], raf:0, n:0, ok:0, lv:{}, chk:0, chkN:0, rep:0, right:0, phase:'intro', side:kind === 'good' ? 1 : -1,
+    range:last && kind === 'train' ? Math.max(0, last.end-40) : 0, total:kind === 'train' ? Math.max(20, doneToday() >= goal() ? BLOCK : Math.min(BLOCK, goal()-doneToday())) : kind === 'demo' ? 20 : kind === 'good' ? 100 : 0};
+  if (kind === 'map') R.rows = [5,12].map(y => ({y, x:4, n:0, ok:0, end:null}));
+  $('test').classList.add('on'); try{ $('test').requestFullscreen?.().catch(()=>{}); }catch(e){}
+  $('ans').innerHTML = ''; layout();
+  message(`${kind === 'good' ? '<b>This one is on his stronger side, for comparison.</b><br>' : ''}Chin on the rest, eyes 16.5 inches from the screen, <b>red spot straight in front of him</b>. Slide the screen to the ${kind === 'good' ? 'right' : 'left'} to line it up.<br><br>He looks only at the red spot. ${HOW[db.task]}<br>If he isn't sure, he guesses. Sometimes the spot turns into a number: he reads it out.<br><br><b>Tap to begin</b>`);
+}
+function layout(){ const g = geo(); R.g = g; R.fx = R.side < 0 ? g.cx : g.w-g.cx; $('fix').style.left = $('num').style.left = R.fx+'px'; $('fix').style.top = $('num').style.top = g.cy+'px'; }
+function message(html){ R.phase = 'intro'; $('msg').innerHTML = html; $('msg').style.display = 'block'; $('fix').style.display = 'block'; $('ans').style.display = 'none'; }
+function tap(){
+  if (!R || R.phase !== 'intro') return; try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); }catch(e){}
+  $('msg').style.display = 'none'; layout();
+  if (R.rows && !R.ready){ R.ready = true; R.rows.forEach(r => r.y = Math.min(r.y, R.g.maxY)); }
+  trial();
+}
+function place(){
+  if (R.kind === 'demo') return {x:8, y:5, range:0};
+  if (R.kind !== 'map') return {x:spot().x, y:spot().y, range:R.range};
+  const open = R.rows.filter(r => !r.end); if (!open.length) return null; const r = pickOne(open); return {x:r.x, y:r.y, range:0, r};
+}
+function trial(){
+  if (R.kind !== 'map' && R.n >= R.total) return end();
+  const p = place(); if (!p) return end();
+  if (R.n && R.n % REST === 0 && R.rested !== R.n){ R.rested = R.n; return message(`Rest. Look around the room and blink.<br>${R.kind === 'map' ? 'Going well.' : `${R.n} of ${R.total} done.`}<br><br><b>Tap to go on</b>`); }
+  $('pg').textContent = R.kind === 'map' ? `${R.n} tries` : `${R.n+1} / ${R.total}`;
+  R.cur = !R.justNum && Math.random() < .06 && R.n > 2 ? {num:pickOne(['2','4','7'])} : {...p, a:pickOne([-1,1]), task:R.task}; R.justNum = !!R.cur.num;
+  R.phase = 'wait'; $('ans').style.display = 'none'; $('fix').style.display = 'block'; const t = R.cur; later(() => show(t), 1000);
+}
+function show(t){
+  if (!R || R.cur !== t) return; R.phase = 'show';
+  if (t.num){ $('fix').style.display = 'none'; $('num').textContent = t.num; $('num').style.display = 'block'; later(() => { $('num').style.display = 'none'; ask(); }, 300); return; }
+  const g = R.g, cv = $('cv'), dpr = devicePixelRatio || 1, c = cv.getContext('2d'); cv.width = g.w*dpr; cv.height = g.h*dpr; c.scale(dpr,dpr);
+  const k = g.scale(t.x,t.y), X = R.fx+R.side*g.px(t.x), Y = g.cy+g.px(t.y), r = RAD*k; R.last = {X, Y, r}; let t0 = 0, prev = 0, pic = null, dots = null;
+  const born = () => { const a = rnd(0,2*Math.PI), q = Math.sqrt(Math.random())*r; return [Math.cos(a)*q, Math.sin(a)*q]; };
+  if (t.task === 'motion') dots = Array.from({length:Math.round(2.6*Math.PI*RAD*RAD)}, () => { const [x,y] = born(), th = (t.a > 0 ? 0 : Math.PI)+rnd(-.5,.5)*t.range*Math.PI/180; return {x, y, vx:Math.cos(th)*10*k, vy:Math.sin(th)*10*k, age:rnd(0,250)}; });
+  else {
+    const n = Math.ceil(2*r*dpr); pic = document.createElement('canvas'); pic.width = pic.height = n; const q = pic.getContext('2d'), im = q.createImageData(n,n), ph = rnd(0,2*Math.PI), mean = .2159;
+    for (let j=0;j<n;j++) for (let i=0;i<n;i++){ const u = (i+.5)/n*2*RAD-RAD, v = (j+.5)/n*2*RAD-RAD, d2 = u*u+v*v, L = mean*(1+(d2 > RAD*RAD ? 0 : .95*Math.exp(-d2/2)*Math.cos(2*Math.PI*(t.a < 0 ? u : v)+ph))), s = Math.round(255*(L <= .0031308 ? 12.92*L : 1.055*Math.pow(L,1/2.4)-.055)), o = 4*(j*n+i); im.data[o] = im.data[o+1] = im.data[o+2] = s; im.data[o+3] = 255; }
+    q.putImageData(im,0,0);
+  }
+  const frame = now => {
+    if (!R || R.cur !== t){ c.clearRect(0,0,g.w,g.h); return; } t0 = t0 || now; const el = now-t0, dt = prev ? now-prev : 0; prev = now; c.clearRect(0,0,g.w,g.h);
+    if (el >= 500){ ask(); return; }
+    if (dots){ c.fillStyle = '#0a0a0a'; const s = Math.max(1, .03*k); c.save(); c.beginPath(); c.arc(X,Y,r,0,7); c.clip(); c.beginPath();
+      for (const d of dots){ d.age += dt; d.x += d.vx*dt/1000; d.y += d.vy*dt/1000; if (d.age >= 250 || d.x*d.x+d.y*d.y > r*r){ [d.x,d.y] = born(); d.age = d.age >= 250 ? d.age%250 : 0; } c.moveTo(X+d.x+s, Y+d.y); c.arc(X+d.x, Y+d.y, s, 0, 7); }
+      c.fill(); c.restore(); }
+    else { c.globalAlpha = .5-.5*Math.cos(2*Math.PI*el/500); c.save(); c.beginPath(); c.arc(X,Y,r,0,7); c.clip(); c.drawImage(pic, X-r, Y-r, 2*r, 2*r); c.restore(); c.globalAlpha = 1; }
+    R.raf = requestAnimationFrame(frame);
+  };
+  R.raf = requestAnimationFrame(frame);
+}
+function ask(){
+  R.phase = 'ask'; const t = R.cur; $('ans').innerHTML = (t.num ? [['2','2'],['4','4'],['7','7']] : t.task === 'motion' ? [['-1','← Left'],['1','Right →']] : [['-1','Up and down'],['1','Side to side']]).map(([v,l]) => `<button data-a="${v}">${l}</button>`).join('');
+  $('ans').style.display = 'flex';
+}
+function answer(v){
+  if (!R || R.phase !== 'ask') return; const t = R.cur;
+  if (t.num){ if (!['2','4','7'].includes(v)) return; R.chkN++; if (v === t.num) R.chk++; tone(v === t.num ? 880 : 240, 140); return trial(); }
+  if (v !== '1' && v !== '-1') return; const ok = +v === t.a; tone(ok ? 880 : 240, 140); R.n++; if (ok) R.ok++;
+  const l = R.lv[t.range] = R.lv[t.range] || [0,0]; l[1]++; if (ok) l[0]++;
+  if (R.kind === 'map'){ const r = t.r; r.n++; if (ok) r.ok++; const pass = r.n === 10 && r.ok >= 8 || r.n === 20 && r.ok >= 15;
+    if (pass){ r.x += 3; r.n = r.ok = 0; if (r.x > R.g.maxX) r.end = 'edge'; } else if (r.n >= 20) r.end = 'found'; }
+  else if (R.task === 'motion' && R.kind !== 'demo'){ if (!ok){ R.right = 0; R.range = Math.max(0, R.range-40); } else if (++R.right === 3){ R.right = 0; R.range = Math.min(360, R.range+40); } }
+  trial();
+}
+function clear(){ R.timers.forEach(clearTimeout); R.timers = []; cancelAnimationFrame(R.raf); const cv = $('cv'); cv.getContext('2d').clearRect(0,0,cv.width,cv.height); $('num').style.display = 'none'; $('ans').style.display = 'none'; }
+function eyesMoved(){ if (!R || R.phase === 'intro') return; clear(); R.cur = null; R.rep++; trial(); }
+function end(){
+  if (!R) return; clear(); const r = R; R = null; $('test').classList.remove('on'); $('msg').style.display = 'none';
+  try{ if (document.fullscreenElement) document.exitFullscreen(); }catch(e){}
+  if (r.kind === 'map'){ if (r.rows.every(x => x.end)){ db.spots = {ts:r.started, found:r.rows.filter(x => x.end === 'found').map(x => ({x:x.x, y:x.y})).sort((a,b) => Math.hypot(a.x,a.y)-Math.hypot(b.x,b.y)), rows:r.rows.map(x => ({y:x.y, x:x.x, end:x.end}))}; db.spot = 0; } }
+  else if (r.kind !== 'demo' && r.n){ const s = spot(); db.hist.push({ts:r.started, kind:r.kind, task:r.task, x:s.x, y:s.y, n:r.n, ok:r.ok, lv:r.lv, end:r.range, chk:r.chk, chkN:r.chkN, rep:r.rep}); }
+  if (r.kind !== 'demo') store(); draw();
+  if (r.kind === 'demo' && r.n) $('why').textContent = `Practice run: ${r.ok} of ${r.n} right. Not saved.`;
+  if (r.kind === 'map' && r.n && !r.rows.every(x => x.end)) $('why').textContent = 'Stopped before the border was found, so nothing was saved. Start it again when he is ready.';
+  $('today').scrollIntoView({block:'start'});
+}
+
+/* ---------- controls ---------- */
+$('next').addEventListener('click', () => { const s = step(); if (['map','good','train'].includes(s.id)) begin(s.id); });
+$('demo').addEventListener('click', () => begin('demo'));
+$('remap').addEventListener('click', () => begin('map'));
+$('swap').addEventListener('click', () => { db.spot = (db.spot+1)%db.spots.found.length; store(); draw(); });
+$('cw').addEventListener('input', e => { db.card = +e.target.value; $('box').style.width = db.card+'px'; });
+$('caldone').addEventListener('click', () => { db.cal = true; store(); draw(); });
+document.querySelectorAll('[data-c]').forEach(b => b.addEventListener('change', () => { db.checks[b.dataset.c] = b.checked; store(); draw(); }));
+document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { db.task = b.dataset.t; store(); draw(); }));
+$('test').addEventListener('pointerdown', e => { if (e.target.closest('button')) return; e.preventDefault(); tap(); });
+$('ans').addEventListener('click', e => { const b = e.target.closest('button'); if (b) answer(b.dataset.a); });
+$('moved').addEventListener('click', eyesMoved); $('stop').addEventListener('click', end);
+document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement && !R) document.exitFullscreen().catch(()=>{}); });
+addEventListener('keydown', e => { if (!R) return; const k = e.key;
+  if (k === 'Escape') return end(); if (k === 'x' || k === 'X') return eyesMoved();
+  if ((e.code === 'Space' || k === 'Enter') && R.phase === 'intro'){ e.preventDefault(); return tap(); }
+  const v = {ArrowLeft:'-1', ArrowRight:'1'}[k] || (['2','4','7'].includes(k) ? k : null); if (v){ e.preventDefault(); answer(v); } });
+$('print').addEventListener('click', () => print());
+$('save').addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(db)], {type:'application/json'})); a.download = `vision-training-backup-${dayKey(Date.now())}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); });
+$('load').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try{ const d = JSON.parse(await f.text()); if (d.v !== 1 || !Array.isArray(d.hist)) throw 0; if (d.hist.length < db.hist.length && $('filemsg').dataset.sure !== f.name){ $('filemsg').dataset.sure = f.name; $('filemsg').textContent = `That backup has fewer blocks (${d.hist.length}) than this browser (${db.hist.length}). Choose the same file again to replace what's here.`; return; }
+    db = d; store(); draw(); $('filemsg').textContent = `Restored ${d.hist.length} blocks.`; }catch(err){ $('filemsg').textContent = 'That file is not a backup from this page.'; } });
+draw();
+}
+</script>
+</body>
+</html>
