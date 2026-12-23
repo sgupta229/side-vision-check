@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Side vision check</title>
-<meta name="claude:search" content="A home practice tool for checking side (peripheral) vision, with two exercises: finding numbers, and naming the color and direction of briefly shown dots. The person keeps their eyes on a center target while flashing dots, moving blinking dots, or hands showing fingers appear around the screen, mostly in the lower-left, and they tap when they see them. Results are drawn as a visual field circle split into four quarters, like a perimetry or confrontation field chart, with a saved history.">
+<meta name="claude:search" content="A home practice tool for checking side (peripheral) vision, with three exercises: finding numbers, naming the color of a dot that blinks further and further out, and naming the color and direction of briefly shown dots. The person keeps their eyes on a center target while flashing dots, moving blinking dots, or hands showing fingers appear around the screen, mostly in the lower-left, and they tap when they see them. Results are drawn as a visual field circle split into four quarters, like a perimetry or confrontation field chart, with a saved history.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -57,6 +57,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .modes.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .grp{font-size:17px;color:var(--mute);margin:18px 0 8px}
 #edgenote{margin:16px 0 0}
+#card{max-width:100%;height:90px;border-radius:12px;background:#ffcc00;border:1px solid #0004}
 .mode{display:block;text-align:left;padding:18px;border-radius:16px;height:100%}
 .mode b{display:block;font-size:20px;margin-bottom:4px}
 .mode span{color:var(--mute);font-size:15px}
@@ -76,7 +77,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   <h2>1. Choose a test or an exercise</h2>
   <div id="modes">
   <h3 class="grp">Exercises: train his vision</h3>
-  <div class="modes two">
+  <div class="modes">
+    <button class="mode" data-m="limit" aria-pressed="false"><b>Color at the edge</b><span>His eyes <b style="display:inline;font-size:inherit">stay</b> on the cross. A dot blinks twice in the lower-left and he names its color. Right answers move it further out, wrong ones bring it back, so he is always working at his limit. Experimental. About 7 minutes.</span></button>
     <button class="mode" data-m="edge" aria-pressed="false"><b>Push the edge</b><span>His eyes <b style="display:inline;font-size:inherit">stay</b> on the cross. A patch of drifting dots appears briefly at the edge of his weak area; he names its color and direction. The dots move further out as he improves. Experimental. About 5 minutes.</span></button>
     <button class="mode" data-m="search" aria-pressed="false"><b>Find the number</b><span>His eyes <b style="display:inline;font-size:inherit">should</b> move. He starts at the cross, looks for a number (mostly lower-left) and taps it. Builds the habit of looking there. About 3 minutes.</span></button>
   </div>
@@ -88,9 +90,20 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   </div>
   </div>
   <p class="note" id="edgenote" style="display:none"></p>
+  <div class="note" id="limitset" style="display:none;margin:16px 0 0">
+    <b>Before the first round</b>
+    <ol style="margin:6px 0 12px;padding-left:22px">
+      <li>Pick how far his eyes are from the screen, below, and keep that distance every time. Closer lets the dot go further out.</li>
+      <li>Hold a bank card flat against the yellow box and drag the slider until the box is the same width. This lets the page measure in degrees.</li>
+    </ol>
+    <div id="card" aria-hidden="true"></div>
+    <label style="display:block;margin-top:10px">Box width <input type="range" id="cardw" min="200" max="720" step="1" style="width:min(100%,420px);vertical-align:middle;accent-color:#c79a00"></label>
+    <div id="cardmsg" style="margin-top:4px"></div>
+    <p style="margin:12px 0 0">Experimental: based on research methods, but not a proven treatment. The dot blinks. <b>Ask his doctor first whether blinking targets are OK for him</b>, especially if he has had a seizure or a stroke. Stop if he gets a headache or feels unwell.</p>
+  </div>
 
   <div class="opts">
-    <div class="opt" data-for="flash kinetic fingers search edge"><h3>Which eye?</h3><div class="seg" data-k="eye">
+    <div class="opt" data-for="flash kinetic fingers search edge limit"><h3>Which eye?</h3><div class="seg" data-k="eye">
       <button data-v="left">Left eye</button><button data-v="right">Right eye</button><button data-v="both">Both eyes</button></div></div>
     <div class="opt" data-for="flash kinetic search"><h3>Target color</h3><div class="seg" data-k="color">
       <button data-v="mixed"><span class="sw" style="background:conic-gradient(#fff,#ffcc00,#ff5a5f,#3dd68c,#4da3ff,#fff)"></span>Mixed</button>
@@ -101,13 +114,20 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
       <button data-v="30">Large</button><button data-v="18">Medium</button><button data-v="10">Small</button></div></div>
     <div class="opt" data-for="search"><h3>Exercise level</h3><div class="seg" data-k="level">
       <button data-v="1">1: number alone</button><button data-v="2">2: a few letters</button><button data-v="3">3: many letters</button></div></div>
-    <div class="opt" data-for="flash kinetic fingers edge"><h3>Pace</h3><div class="seg" data-k="pace">
+    <div class="opt" data-for="flash kinetic fingers edge limit"><h3>Pace</h3><div class="seg" data-k="pace">
       <button data-v="slow">Slow</button><button data-v="normal">Normal</button></div></div>
+  </div>
+
+  <div class="opts" style="margin-top:-6px">
+    <div class="opt" data-for="limit"><h3>Eyes to screen</h3><div class="seg" data-k="dist">
+      <button data-v="30">12 in (30 cm)</button><button data-v="40">16 in (40 cm)</button><button data-v="50">20 in (50 cm)</button><button data-v="60">24 in (60 cm)</button></div></div>
+    <div class="opt" data-for="limit"><h3>Colors</h3><div class="seg" data-k="cols">
+      <button data-v="3">Blue, yellow, red</button><button data-v="2">Blue and yellow only</button></div></div>
   </div>
 
   <h2>2. Set up</h2>
   <ol class="steps">
-    <li>Sit about an arm's length from the screen, with the middle of the screen level with his eyes. A bigger screen tests more of his side vision.</li>
+    <li id="sit">Sit about an arm's length from the screen, with the middle of the screen level with his eyes. A bigger screen tests more of his side vision.</li>
     <li>For a one-eye test, cover the other eye with a patch or the palm of a hand. Don't press on the eye.</li>
     <li>Normal room light; turn the screen brightness up. Wear the glasses he uses for the computer.</li>
     <li>A helper sits beside him and watches his eyes. Except in Find the number, if he looks away from the cross, the helper taps <b>Eyes moved</b> (or presses X) and that target is repeated.</li>
@@ -215,6 +235,7 @@ th{color:var(--mute);font-weight:700}
       <li><b>The moving dot</b> follows kinetic perimetry: a target moves from the edge toward the center and the point where it is first seen marks the boundary of vision. Kinetic testing is often preferred for people with severe field loss, unsteady fixation or reduced cognitive function (<a href="https://www.nature.com/articles/s41433-019-0520-1">Rowe et al., 2019</a>). The page allows about 0.3 seconds of reaction time when plotting the point.</li>
       <li><b>Blank catch periods</b> (no target shown) count false taps, the same reliability check used by the tablet perimeter Melbourne Rapid Fields (<a href="https://core.ac.uk/download/162231634.pdf">Kong et al.</a>). Many false taps mean the results are less trustworthy.</li>
       <li><b>The number-finding exercise</b> trains eye movements toward the weak side, the idea behind Eye-Search. In that study, 78 people with hemianopia searched their weak side 24% faster after 800 trials, with no separate control group (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4301677">Ong et al., 2015</a>). A later randomized trial of paper scanning practice found it no better than a sham exercise; both groups improved (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12446690/">SEARCH, 2025</a>). This exercise itself has not been studied.</li>
+      <li><b>Color at the edge</b> uses a staircase, a standard way to find a limit: two right answers in a row make it harder, one wrong answer makes it easier. The idea of working along the border comes from a study in which people with chronic brain-related vision loss practiced telling targets apart in the blind area while an eye tracker watched their gaze, and vision improved along its border (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5419988">Cavanaugh &amp; Huxlin, 2017</a>). This page has no eye tracker, and color naming at the edge has not been studied this way. Red-green color vision fades towards the edges in everyone (<a href="https://typeset.io/pdf/color-perception-in-the-intermediate-periphery-of-the-visual-161bg56ta5.pdf">Hansen et al., 2009</a>), so there is no green, and red can be switched off.</li>
       <li><b>Push the edge</b> borrows from lab training in which people judge the direction of dots drifting inside their blind area (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7296857">Saionz et al., 2020</a>). Some people regained motion vision at the trained spots, but a 48-person randomized trial found no advantage over comparison training (<a href="https://www.reviewofoptometry.com/news/article/strokeinduced-vision-loss-lacks-effective-treatment">Cavanaugh et al., 2021</a>). The numbers on the cross are there because gains can come from glancing toward the dots instead of from better vision. This version has not been studied, and rising scores here do not prove that his field has grown.</li>
       <li><b>Limits:</b> a screen at arm's length covers only roughly the central 30–40° of vision, and brightness, distance and eye movements are not controlled the way a clinic perimeter controls them. Results here are for practice and tracking changes. Share them with his neuro-ophthalmologist or OT; they don't replace a formal test.</li>
     </ul>
@@ -224,12 +245,13 @@ th{color:var(--mute);font-weight:700}
 <script>
 {
 const $ = id => document.getElementById(id);
-const S = {mode:'flash', eye:'left', color:'mixed', size:'30', pace:'normal', level:'1'};
+const S = {mode:'flash', eye:'left', color:'mixed', size:'30', pace:'normal', level:'1', dist:'40', cols:'3', cardpx:428, cal:false};
 const PAL = ['#ffffff','#ffcc00','#ff5a5f','#3dd68c','#4da3ff'];
-const MODE_NAME = {flash:'Flashing dots', kinetic:'Moving dot', fingers:'Count the fingers', search:'Find the number', edge:'Push the edge'};
+const MODE_NAME = {flash:'Flashing dots', kinetic:'Moving dot', fingers:'Count the fingers', search:'Find the number', edge:'Push the edge', limit:'Color at the edge'};
 const EYE_NAME = {left:'Left eye', right:'Right eye', both:'Both eyes'};
 const HKEY = 'sidevision-history-v1';
 let run = null;
+const SIT = $('sit').textContent;
 
 /* ---------- setup controls ---------- */
 function paint(){
@@ -238,14 +260,19 @@ function paint(){
   document.querySelectorAll('.opt').forEach(o => o.style.display = o.dataset.for.split(' ').includes(S.mode) ? '' : 'none');
   $('edgenote').style.display = S.mode === 'edge' ? '' : 'none';
   if (S.mode === 'edge') queueMicrotask(edgeNote);
+  $('limitset').style.display = S.mode === 'limit' ? '' : 'none';
+  $('sit').textContent = S.mode === 'limit' ? 'Sit at the distance picked above, with the red cross straight in front of him. The page tells you when to slide the screen.' : SIT;
+  $('card').style.width = S.cardpx+'px'; $('cardw').value = S.cardpx;
+  $('cardmsg').textContent = S.cal ? 'Set for this screen.' : 'Not set yet. Until it is, the degrees are only a rough estimate.';
 }
 function edgeNote(){
   const p = edgePlan(loadHist(), S.eye, {...edgeGeo(screen.width, screen.height)}), any = loadHist().some(e => e.m === 'kinetic' && e.x && e.x.done.length >= 15);
   $('edgenote').innerHTML = (any || p.sessions ? '' : '<b>Do one full Moving dot test first,</b> on this screen with both eyes. It shows where his vision fades, so the dots can start in the right place. Without it, they start at a middle distance.<br>')
     + 'Experimental: this is based on research methods, but it is not a proven treatment. Stop if he gets a headache or feels unwell, and check with his doctor first if he has had seizures.';
 }
-$('modes').addEventListener('click', e => { const b = e.target.closest('.mode'); if (b){ S.mode = b.dataset.m; if (S.mode === 'edge' || S.mode === 'search') S.eye = 'both'; paint(); save(); } });
+$('modes').addEventListener('click', e => { const b = e.target.closest('.mode'); if (b){ S.mode = b.dataset.m; if (S.mode === 'edge' || S.mode === 'search' || S.mode === 'limit') S.eye = 'both'; paint(); save(); } });
 document.querySelectorAll('.seg').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (b){ S[g.dataset.k] = b.dataset.v; paint(); save(); } }));
+$('cardw').addEventListener('input', e => { S.cardpx = +e.target.value; S.cal = true; paint(); save(); });
 function save(){ try{ localStorage.setItem('sidevision-settings', JSON.stringify(S)); }catch(e){} }
 try{ Object.assign(S, JSON.parse(localStorage.getItem('sidevision-settings') || '{}')); }catch(e){}
 
@@ -304,6 +331,7 @@ const later = (fn, ms) => { const id = setTimeout(fn, ms); run.timers.push(id); 
 
 function start(){
   if (S.mode === 'edge'){ run = null; return edgeStart(); }
+  if (S.mode === 'limit'){ run = null; return limStart(); }
   run = {mode:S.mode, eye:S.eye, size:+S.size, pace:S.pace, color:S.color, level:S.level, queue:buildTrials(S.mode), done:[], cur:null, timers:[], raf:0, fp:0, catches:0, total:0, presses:0, started:new Date()};
   run.total = run.queue.length;
   $('setup').style.display = 'none'; $('results').style.display = 'none';
@@ -442,19 +470,21 @@ function stopTest(showResults){
 }
 function finish(){ stopTest(true); }
 
-test.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; e.preventDefault(); E ? edgeTap() : respond(e); });
+test.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; e.preventDefault(); Q ? limTap() : E ? edgeTap() : respond(e); });
 ask.addEventListener('pointerdown', e => e.stopPropagation());
 ask.addEventListener('click', e => { const b = e.target.closest('button'); if (b) answer(b.dataset.a); });
-$('moved').addEventListener('click', e => { e.stopPropagation(); E ? edgeMoved() : eyesMoved(); });
-$('stop').addEventListener('click', e => { e.stopPropagation(); E ? edgeStop() : stopTest(true); });
+$('moved').addEventListener('click', e => { e.stopPropagation(); Q ? limMoved() : E ? edgeMoved() : eyesMoved(); });
+$('stop').addEventListener('click', e => { e.stopPropagation(); Q ? limStop() : E ? edgeStop() : stopTest(true); });
 addEventListener('keydown', e => {
   if (!test.classList.contains('on')) return;
+  if (Q) return limKey(e);
   if (E) return edgeKey(e);
   if (e.code === 'Space' || e.code === 'Enter'){ e.preventDefault(); if (!run.asking) respond(); }
   else if (e.key === 'x' || e.key === 'X') eyesMoved();
   else if (e.key === 'Escape') stopTest(true);
   else if (run && run.asking && ['1','2','5','0'].includes(e.key)) answer(e.key);
 });
+document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement && !test.classList.contains('on')) document.exitFullscreen().catch(()=>{}); });
 $('start').addEventListener('click', start);
 $('again').addEventListener('click', start);
 $('back').addEventListener('click', () => { $('results').style.display = 'none'; $('setup').style.display = 'block'; scrollTo({top:0}); });
@@ -497,6 +527,7 @@ function report(){ render(run, true); run.finished = true; }
 let shown = null;
 function render(r, isNew){
   if (r.mode === 'edge') return renderEdge(r, false);
+  if (r.mode === 'limit') return renderLim(r, false);
   $('rchart').innerHTML = '';
   const sm = summarize(r); shown = r;
   const ll = sm.q.LL, ot = sm.other;
@@ -738,7 +769,7 @@ function renderEdge(r, isNew){
   $('results').style.display = 'block'; $('setup').style.display = 'none'; $('results').scrollIntoView({block:'start'});
 }
 $('eask').addEventListener('pointerdown', e => e.stopPropagation());
-$('eask').addEventListener('click', e => { const b = e.target.closest('button'); if (b && E) edgeAnswer(b.dataset.a); });
+$('eask').addEventListener('click', e => { const b = e.target.closest('button'); if (b) Q ? limAnswer(b.dataset.a) : E && edgeAnswer(b.dataset.a); });
 function edgeKey(e){
   const k = e.key;
   if (k === 'Escape') return edgeStop();
@@ -746,6 +777,174 @@ function edgeKey(e){
   if (e.code === 'Space' || k === 'Enter'){ if (E.phase === 'intro'){ e.preventDefault(); edgeTap(); } return; }
   const v = E.phase === 'col' ? {b:'blue', y:'yellow'}[k.toLowerCase()] : E.phase === 'dir' ? {ArrowLeft:'-1', ArrowRight:'1'}[k] : E.phase === 'num' ? k : null;
   if (v){ e.preventDefault(); edgeAnswer(v); }
+}
+
+/* ---------- "Color at the edge" exercise ----------
+   A dot blinks twice (0.26 s in all, too short to look over at it) and he names its colour. Each of three lower-left directions has its own
+   staircase, measured in degrees from the cross and mixed at random. Until the first miss every right answer moves the dot out 2 degrees; after that
+   it takes two right in a row (three with two colours) to move out and one miss to move in, by 1 degree and then half a degree. */
+const DIRS = [{th:207, name:'Left', col:'#4da3ff', rgb:[40,110,210]}, {th:231, name:'Diagonal', col:'#c79a00', rgb:[199,154,0]}, {th:255, name:'Down', col:'#2fb36d', rgb:[35,150,85]}];
+const LCOL = {blue:[0,.297,1], yellow:[.43,.277,0], red:[1,.10,.11]}; /* linear light, all about 29% as bright as white */
+const LBTN = {blue:['Blue','#4da3ff'], yellow:['Yellow','#ffd21f'], red:['Red','#ff5a5f']};
+const LMIN = 2.5, BLINK = [100,160,260], PER_DIR = 16;
+const lcss = (c, k) => `rgb(${LCOL[c].map(v => Math.round(255*(v*k <= .0031308 ? 12.92*v*k : 1.055*Math.pow(v*k,1/2.4)-.055))).join(',')})`;
+const limGeo = (w = innerWidth, h = innerHeight) => ({w, h, cx:w*.9, cy:Math.max(92, h*.1), ppd:(+S.dist)*10*S.cardpx/85.6});
+const degPx = (g, d) => Math.tan(d*Math.PI/180)*g.ppd, pxDeg = (g, px) => Math.atan(px/g.ppd)*180/Math.PI;
+const dotPx = (g, d) => Math.max(14, degPx(g, .8+.06*d)); /* side vision needs bigger targets, so the dot grows as it moves out */
+function limMax(g, th){ let d = LMIN; while (d < 60){ const n = d+.5, r = degPx(g,n), m = dotPx(g,n)/2+6; if (g.cx+cosd(th)*r < m || g.cy-sind(th)*r > g.h-m) break; d = n; } return d; }
+const newStair = (start, max, need) => ({pos:Math.min(max, Math.max(LMIN, start)), max, need, fast:true, right:0, last:0, revs:[], log:[]});
+function stairStep(d, ok){
+  d.log.push([d.pos, ok ? 1 : 0]); let mv = 0;
+  if (ok){ if (d.fast || ++d.right >= d.need){ mv = 1; d.right = 0; } } else { mv = -1; d.right = 0; }
+  if (!mv) return;
+  const size = d.fast && ok ? 2 : d.revs.length < 3 ? 1 : .5;
+  if (!ok) d.fast = false;
+  if (d.last && mv !== d.last) d.revs.push(d.pos);
+  d.last = mv; d.pos = Math.min(d.max, Math.max(LMIN, d.pos+mv*size));
+}
+function stairLimit(d){
+  const end = d.log.slice(-6), avg = a => a.reduce((x,y) => x+y, 0)/a.length;
+  if (end.length === 6 && end.filter(([q,ok]) => ok && q >= d.max-.01).length >= 5) return {lim:d.max, atMax:true};
+  const rv = d.revs.slice(1).slice(-6);
+  return {lim:+(rv.length >= 2 ? avg(rv) : d.log.length ? avg(end.map(q => q[0])) : d.pos).toFixed(1), atMax:false};
+}
+let Q = null;
+const qLater = (fn, ms) => Q.timers.push(setTimeout(fn, ms));
+const limHist = (h, eye, cols) => h.filter(e => e.m === 'limit' && e.x && e.x.full && e.e === eye && e.x.cols === cols);
+const limTxt = d => `${d.atMax ? 'at least ' : ''}${d.lim}°`;
+function limStart(){
+  Q = {eye:S.eye, pace:S.pace, cols:+S.cols, dist:+S.dist, cal:S.cal, started:new Date(), timers:[], raf:0, moved:0, done:[], phase:'intro', part:0};
+  $('setup').style.display = 'none'; $('results').style.display = 'none'; $('moved').style.display = ''; test.classList.add('on'); prog.textContent = '';
+  try{ test.requestFullscreen?.().catch(()=>{}); }catch(e){}
+  const g = limGeo(); placeCross(g.cx, g.cy);
+  limIntro(`Slide the screen to the left until the red cross is <b>straight in front of his nose</b>, about ${Math.round(S.dist/2.54)} inches away.<br>He keeps his eyes on the cross the whole time. After the beep, a dot blinks twice, down and to the left.<br>He says its color. <b>If he is not sure, he guesses.</b><br>Sometimes a number appears on the cross instead.<br><b>Tap to begin.</b>`);
+}
+function limIntro(html){ intro.innerHTML = html; intro.style.display = 'block'; intro.classList.add('mid'); Q.phase = 'intro'; }
+function limTap(){
+  if (Q.phase !== 'intro') return;
+  intro.style.display = 'none'; intro.classList.remove('mid');
+  try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); }catch(e){}
+  if (!Q.g){
+    Q.g = limGeo(); const h = loadHist(), prev = limHist(h, Q.eye, Q.cols)[0], maps = h.filter(e => e.m === 'kinetic' && e.x && e.x.done.length >= 15 && sameScreen(e.x, Q.g)), map = maps.find(e => e.e === Q.eye) || maps[0];
+    Q.d = DIRS.map((s,k) => newStair(prev ? prev.x.dirs[k].lim*.75 : map ? pxDeg(Q.g, borderFrom(map, s.th))*.6 : 5, limMax(Q.g, s.th), Q.cols === 2 ? 3 : 2));
+    Q.q = []; for (let i=0;i<PER_DIR;i++) Q.q.push(...shuffle([0,1,2]).map(k => ({k})));
+    for (let i=0;i<4;i++) Q.q.splice(6+i*12+Math.floor(Math.random()*4), 0, {k:Math.floor(Math.random()*3), easy:true});
+    for (let i=0;i<5;i++) Q.q.splice(3+i*10+Math.floor(Math.random()*4), 0, {check:['2','4','7'][Math.floor(Math.random()*3)]});
+    const names = Object.keys(LCOL).slice(0, Q.cols);
+    Q.names = names; Q.q2 = shuffle([0,1,2].flatMap(k => [0,1,2].map(i => ({k, cmp:true, c:names[(i+(Q.cols === 2 ? k : 0))%Q.cols]}))));
+    Q.total = Q.q.length+Q.q2.length;
+  }
+  placeCross(Q.part ? Q.g.w-Q.g.cx : Q.g.cx, Q.g.cy); limNext();
+}
+function limNext(){
+  Q.cur = null; Q.phase = 'wait';
+  if (!Q.part && !Q.q.length){
+    Q.part = 1; Q.lim = Q.d.map(stairLimit); placeCross(Q.g.w-Q.g.cx, Q.g.cy);
+    limIntro('Good. Last part: his stronger side, for comparison.<br>The cross has moved to the left. Slide the screen to the right until the cross is straight in front of his nose again. The dots will now be to the right.<br><b>Tap to continue.</b>'); return;
+  }
+  const t = (Q.part ? Q.q2 : Q.q).shift(); if (!t){ limStop(); return; }
+  Q.cur = t; prog.textContent = `${Q.done.length+1} / ${Q.total}`;
+  if (!t.check){
+    if (!t.cmp) t.c = Q.names[Math.floor(Math.random()*Q.names.length)];
+    t.pos = t.cmp ? Q.lim[t.k].lim : t.easy ? Math.max(LMIN, Q.d[t.k].pos*.5) : Q.d[t.k].pos;
+  }
+  const lead = rnd(1300,1800)+(Q.pace === 'slow' ? 900 : 0);
+  qLater(() => tone(620, 90), lead); qLater(() => limShow(t), lead+rnd(450,800));
+}
+function limShow(t){
+  if (!Q || Q.cur !== t) return; Q.phase = 'show';
+  if (t.check){
+    $('fix').style.visibility = 'hidden'; const b = $('chk'); b.textContent = t.check; b.style.left = $('fix').style.left; b.style.top = $('fix').style.top; b.style.display = 'block';
+    qLater(() => { b.style.display = 'none'; $('fix').style.visibility = ''; limAsk(); }, 300); return;
+  }
+  const g = Q.g, th = DIRS[t.k].th, r = degPx(g, t.pos), sz = dotPx(g, t.pos), side = t.cmp ? -1 : 1;
+  Object.assign(stim.style, {left:(t.cmp ? g.w-g.cx : g.cx)+cosd(th)*r*side+'px', top:g.cy-sind(th)*r+'px', width:sz+'px', height:sz+'px', background:lcss(t.c, rnd(.8,1)), boxShadow:'none'});
+  let t0 = 0;
+  const frame = now => {
+    if (!Q || Q.cur !== t || Q.phase !== 'show'){ stim.style.display = 'none'; return; }
+    t0 = t0 || now; const el = now-t0;
+    if (el >= BLINK[2]){ stim.style.display = 'none'; limAsk(); return; }
+    stim.style.display = el < BLINK[0] || el >= BLINK[1] ? 'block' : 'none'; Q.raf = requestAnimationFrame(frame);
+  };
+  Q.raf = requestAnimationFrame(frame);
+}
+function limAsk(){
+  const num = !!Q.cur.check; Q.phase = 'ask';
+  $('eask').innerHTML = `<p>${num ? 'What number was on the cross?' : 'What color was the dot?'}</p><div class="row">${num ? ['2','4','7'].map(v => `<button data-a="${v}">${v}</button>`).join('') : Q.names.map(c => `<button data-a="${c}" style="background:${LBTN[c][1]};color:#101318;font-size:21px;padding:10px 6px">${LBTN[c][0]}</button>`).join('')}</div><small>Not sure? Take a guess.</small>`;
+  $('eask').style.display = 'block';
+}
+function limAnswer(v){
+  const t = Q.cur; if (!t || Q.phase !== 'ask' || !(t.check ? ['2','4','7'] : Q.names).includes(v)) return;
+  $('eask').style.display = 'none'; t.ans = v; t.ok = v === (t.check || t.c);
+  if (!t.check && !t.easy && !t.cmp) stairStep(Q.d[t.k], t.ok);
+  if (t.ok){ tone(784, 110); tone(1047, 160, .08, .1); pulse('#2fb36d'); } else { tone(262, 200, .06); pulse('#5d6676'); }
+  Q.done.push(t); limNext();
+}
+function limClear(){ Q.timers.forEach(clearTimeout); Q.timers = []; cancelAnimationFrame(Q.raf); stim.style.display = 'none'; $('eask').style.display = 'none'; $('chk').style.display = 'none'; $('fix').style.visibility = ''; }
+function limMoved(){
+  if (!Q.cur || Q.phase === 'intro') return;
+  const t = Q.cur, q = Q.part ? Q.q2 : Q.q; limClear(); q.splice(Math.floor(Math.random()*(Math.min(6, q.length)+1)), 0, t); Q.moved++; pulse('#ffcc00'); limNext();
+}
+function limStop(){
+  limClear(); intro.style.display = 'none'; intro.classList.remove('mid'); test.classList.remove('on'); $('fix').style.left = $('fix').style.top = '';
+  try{ if (document.fullscreenElement) document.exitFullscreen(); }catch(e){}
+  const q = Q; Q = null; const main = q.done.filter(t => !t.check && !t.cmp && !t.easy);
+  if (!main.length){ $('setup').style.display = 'block'; return; }
+  const score = a => [a.filter(t => t.ok).length, a.length], ck = score(q.done.filter(t => t.check)), byCol = a => q.names.map(c => score(a.filter(t => t.c === c)));
+  const cmp = q.done.filter(t => t.cmp), x = {ts:+q.started, w:q.g.w, h:q.g.h, pace:q.pace, dist:q.dist, cal:q.cal, cols:q.cols, moved:q.moved, full:main.length === PER_DIR*3, chk:ck[0], chkN:ck[1],
+    easy:score(q.done.filter(t => t.easy)), names:q.names, colOk:byCol(main), cmpCol:byCol(cmp), cmp:score(cmp),
+    dirs:q.d.map(d => ({...stairLimit(d), max:d.max, n:d.log.length, log:d.log}))};
+  addHistory({d:q.started.toLocaleString([], {dateStyle:'medium', timeStyle:'short'}), m:'limit', e:q.eye, ll:DIRS.map((s,k) => `${s.name} ${x.dirs[k].n ? limTxt(x.dirs[k]).replace('at least ','≥') : '-'}`).join(', ')+(x.full ? '' : ' (stopped early)'),
+    ot:cmp.length ? `${x.cmp[0]} of ${x.cmp[1]} at the same distances` : 'not reached', fp:'—', x});
+  renderLim({mode:'limit', eye:q.eye, started:q.started, ...x}, true);
+}
+function limSVG(x){
+  const W = 320, H = 262, cx = 292, cy = 24, top = Math.max(...x.dirs.map(d => d.max)), k = 252/top, at = (th,r) => [cx+cosd(th)*r*k, cy-sind(th)*r*k], f = n => n.toFixed(1); let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="How far out he could name the color in each direction">`;
+  for (let r = 10; r < top; r += 10){ const [a,b] = at(196,r), [c,d] = at(264,r); s += `<path d="M${f(a)} ${f(b)}A${f(r*k)} ${f(r*k)} 0 0 0 ${f(c)} ${f(d)}" fill="none" stroke="var(--line)" stroke-width="1.5"/><text x="${f(c+4)}" y="${f(d+4)}" font-size="11" fill="currentColor" opacity=".7">${r}°</text>`; }
+  x.dirs.forEach((d,i) => { const th = DIRS[i].th, [ex,ey] = at(th,d.max), [lx,ly] = at(th,d.lim);
+    s += `<path d="M${cx} ${cy}L${f(ex)} ${f(ey)}" stroke="var(--line)" stroke-width="2" stroke-dasharray="3 4"/>`; if (!d.n) return;
+    s += `<path d="M${cx} ${cy}L${f(lx)} ${f(ly)}" stroke="${DIRS[i].col}" stroke-width="7" stroke-linecap="round"/><circle cx="${f(lx)}" cy="${f(ly)}" r="16" fill="${DIRS[i].col}"/><text x="${f(lx)}" y="${f(ly+4)}" text-anchor="middle" font-size="12" font-weight="700" fill="#101318">${Math.round(d.lim)}°</text>`; });
+  return s+`<path d="M${cx} ${cy-9}v18M${cx-9} ${cy}h18" stroke="#e5484d" stroke-width="4" stroke-linecap="round"/></svg>`;
+}
+function limChart(list){
+  if (list.length < 2) return '';
+  const W = 520, H = 190, L = 34, all = list.flatMap(e => e.x.dirs.map(d => d.lim)), lo = Math.max(0, Math.floor(Math.min(...all)/5)*5), hi = Math.max(lo+5, Math.ceil(Math.max(...all)/5)*5);
+  const X = i => L+10+i*(W-L-24)/(list.length-1), Y = v => H-24-(v-lo)*(H-40)/(hi-lo), day = e => esc(new Date(e.x.ts).toLocaleDateString([], {month:'short',day:'numeric'})); let s = '';
+  for (let v = lo; v <= hi; v += 5) s += `<line x1="${L}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="currentColor">${v}°</text>`;
+  DIRS.forEach((d,k) => { s += `<polyline points="${list.map((e,i) => X(i)+','+Y(e.x.dirs[k].lim)).join(' ')}" fill="none" stroke="${d.col}" stroke-width="3"${['',' stroke-dasharray="8 4"',' stroke-dasharray="2 4"'][k]}/>`+list.map((e,i) => `<circle cx="${X(i)}" cy="${Y(e.x.dirs[k].lim)}" r="4" fill="${d.col}"/>`).join(''); });
+  return `<div class="fieldwrap" style="text-align:left"><b>His limit over time (higher is further out)</b><svg viewBox="0 0 ${W} ${H}" style="max-width:none">${s}<text x="${L+10}" y="${H-4}" font-size="12" fill="currentColor">${day(list[0])}</text><text x="${W}" y="${H-4}" text-anchor="end" font-size="12" fill="currentColor">${day(list[list.length-1])}</text></svg><div class="key">${DIRS.map((d,k) => `<span style="white-space:nowrap;margin-right:14px"><span class="sw" style="background:${d.col}"></span>${d.name} (${['solid','dashed','dotted'][k]})</span>`).join('')}</div></div>`;
+}
+const colWords = (x, a) => x.names.map((c,i) => `${c} ${a[i][0]} of ${a[i][1]}`).join(', ');
+function limNotes(x){
+  const n = [`Limit = how far from the cross he could still name the color about 7 times in 10. One round can be off by a few degrees either way, so go by the trend over weeks.`];
+  if (!x.full) n.push('Stopped early, so this round is not used for the chart or the next starting point.');
+  n.push(`Numbers read on the cross: ${x.chk} of ${x.chkN}.${x.chkN >= 4 && x.chk < 4 ? ' That is low. His eyes may have been leaving the cross, so treat this round with caution.' : ''} Easy dots named right: ${x.easy[0]} of ${x.easy[1]}.`);
+  n.push(`Weak side by color: ${colWords(x, x.colOk)}.${x.cmp[1] ? ` Stronger side: ${colWords(x, x.cmpCol)}.` : ''}`);
+  if (x.cols === 3 && x.cmpCol[2][1] === 3 && x.cmpCol[2][0] <= 1) n.push('He missed red on his stronger side too, so red may just be hard at this distance. Try Blue and yellow only.');
+  if (x.dirs.some(d => d.atMax)) n.push('"At least" means the dot reached the edge of the screen. Sit closer or use a bigger screen to go further.');
+  if (!x.cal) n.push('The card was not used to set the screen size, so the degrees are a rough estimate.');
+  if (x.moved) n.push(`Repeated because his eyes moved: ${x.moved}.`);
+  return n;
+}
+function renderLim(r, isNew){
+  const d = r.started.toLocaleString([], {dateStyle:'medium', timeStyle:'short'}), seen = r.dirs.map((v,k) => ({...v, name:DIRS[k].name})).filter(v => v.n);
+  $('rtitle').textContent = `Color at the edge: ${seen.map(v => `${v.name.toLowerCase()} ${limTxt(v)}`).join(', ')}`;
+  $('rsub').textContent = `${EYE_NAME[r.eye]} • ${d} • ${Math.round(r.dist/2.54)} inches from the screen`;
+  $('rsvg').innerHTML = limSVG(r);
+  $('rkey').textContent = 'Each line shows how far out from the red cross he could name the color, in degrees. The dashed line runs to the edge of this screen.';
+  $('rbars').innerHTML = seen.map(v => bar(v.name, Math.min(100, 100*v.lim/v.max), '#ffcc00', limTxt(v))).join('')+(r.cmp[1] ? bar('Stronger side, at the same distances', pct(...r.cmp), '#7d8796', `${r.cmp[0]} of ${r.cmp[1]} right`) : '');
+  $('rnote').innerHTML = limNotes(r).map(esc).join('<br>');
+  $('rchart').innerHTML = limChart(limHist(loadHist(), r.eye, r.cols).reverse());
+  shown = {copyText:`Side vision check: Color at the edge, ${EYE_NAME[r.eye]}, ${d}\n${seen.map(v => `${v.name}: ${limTxt(v)}`).join('\n')}\nStronger side at the same distances: ${r.cmp[0]} of ${r.cmp[1]}\nNumbers read on the cross: ${r.chk} of ${r.chkN}\nDistance ${r.dist} cm`};
+  $('results').style.display = 'block'; $('setup').style.display = 'none'; $('results').scrollIntoView({block:'start'});
+}
+function limKey(e){
+  const k = e.key;
+  if (k === 'Escape') return limStop();
+  if (k === 'x' || k === 'X') return limMoved();
+  if (e.code === 'Space' || k === 'Enter'){ if (Q.phase === 'intro'){ e.preventDefault(); limTap(); } return; }
+  const v = Q.phase === 'ask' ? {b:'blue', y:'yellow', r:'red'}[k.toLowerCase()] || k : null;
+  if (v){ e.preventDefault(); limAnswer(v); }
 }
 
 /* ---------- PDF export ---------- */
@@ -785,7 +984,7 @@ function makePDF(list){
   for (const e of list){
     if (y > 738){ doc.addPage(); y = 60; head(); }
     text(e.d, X[0], y, 9.5); text(MODE_NAME[e.m] || e.m, X[1], y, 9.5); text(EYE_NAME[e.e] || e.e, X[2], y, 9.5);
-    text(short(e.ll), X[3], y, 9.5, true); text(short(e.ot), X[4], y, 9.5); rule(y+7); y += 21;
+    text(e.m === 'limit' && e.x ? e.x.dirs.map(d => d.n ? Math.round(d.lim) : '-').join(' / ')+' degrees' : short(e.ll), X[3], y, 9.5, true); text(short(e.ot).replace(' at the same distances',''), X[4], y, 9.5); rule(y+7); y += 21;
   }
   y += 4;
   if (list.some(e => e.m === 'kinetic')){ const t = wrap('"% out" = how far from the center toward the screen edge he first noticed the moving dot. Higher is better.', R-L, 9); if (y > 730){ doc.addPage(); y = 60; } text(t, L, y, 9, false, MUTE); }
@@ -811,8 +1010,23 @@ function makePDF(list){
     text('Stronger side', mx, my+15, 11); text(x.cmpN ? `${x.cmpOk} of ${x.cmpN}` : 'not reached', R-6, my+15, 11, true, INK, {align:'right'}); my += 36;
     for (const l of ['Guessing alone gets about 25%.', `Distance: ${x.spots.map((s,i) => `${SPOT[i].name.toLowerCase()} ${stepTxt(stepsOut(s,x))}`).join('; ')}.`, `Color right ${x.col}, direction right ${x.dir}. Read ${x.chk} of ${x.chkN} numbers shown on the cross (a check that his eyes were on it).`, x.moved ? `Repeated because his eyes moved: ${x.moved}.` : ''].filter(Boolean)){ const w = wrap(l, W, 9.5); text(w, mx, my, 9.5); my += w.length*12+5; }
   }
+  function limBlock(e, top){
+    const x = e.x, big = Math.max(...x.dirs.map(d => d.max)), k = 205/big, cx = L+218, cy = top+66, at = (th,r) => [cx+cosd(th)*r*k, cy-sind(th)*r*k];
+    text('Color at the edge (exercise)', L, top+16, 15, true); text(`${EYE_NAME[e.e] || e.e}   |   ${e.d}`, L, top+34, 10, false, MUTE);
+    x.dirs.forEach((d,i) => { const c = DIRS[i].rgb, [ex,ey] = at(DIRS[i].th, d.max), [lx,ly] = at(DIRS[i].th, d.lim);
+      doc.setDrawColor(195); doc.setLineWidth(1); doc.line(cx, cy, ex, ey); if (!d.n) return;
+      doc.setDrawColor(...c); doc.setLineWidth(5); doc.line(cx, cy, lx, ly); doc.setFillColor(...c); doc.circle(lx, ly, 13, 'F'); text(`${Math.round(d.lim)}`, lx, ly+3.5, 10, true, [255,255,255], {align:'center'}); });
+    doc.setDrawColor(200,30,40); doc.setLineWidth(3); doc.line(cx-7,cy,cx+7,cy); doc.line(cx,cy-7,cx,cy+7);
+    text('Degrees out from the cross. Thin line = edge of the screen.', L, top+308, 8.5, false, MUTE);
+    const mx = L+270, W = R-mx; let my = top+74;
+    text('How far out he could name the color', mx, my, 10, true, MUTE); my += 8;
+    x.dirs.forEach((d,i) => { doc.setFillColor(255,241,190); doc.rect(mx-6, my, W+6, 21, 'F'); text(DIRS[i].name, mx, my+15, 11, true); text(d.n ? `${d.atMax ? 'at least ' : ''}${d.lim} degrees` : '-', R-6, my+15, 11, true, INK, {align:'right'}); my += 22; });
+    text('Stronger side, same distances', mx, my+15, 11); text(x.cmp[1] ? `${x.cmp[0]} of ${x.cmp[1]}` : 'not reached', R-6, my+15, 11, true, INK, {align:'right'}); my += 36;
+    for (const l of [...limNotes(x), `${x.dist} cm from the screen, ${x.w} x ${x.h} screen, ${x.pace} pace.`]){ const w = wrap(l, W, 9); text(w, mx, my, 9); my += w.length*11+4; }
+  }
   function block(e, top){
     if (e.m === 'edge') return edgeBlock(e, top);
+    if (e.m === 'limit') return limBlock(e, top);
     const x = e.x, r = {mode:e.m, eye:e.e, ...x}, sm = summarize(r), cx = L+122, cy = top+182, rad = 112;
     const P = (a,f) => [cx + Math.cos(a*Math.PI/180)*f*rad, cy - Math.sin(a*Math.PI/180)*f*rad];
     text(MODE_NAME[e.m] || e.m, L, top+16, 15, true); text(`${EYE_NAME[e.e] || e.e}   |   ${e.d}`, L, top+34, 10, false, MUTE);
