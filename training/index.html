@@ -25,7 +25,6 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute)}
 .hand{background:var(--hand);border:2px solid var(--handline)}.tag{display:inline-block;background:var(--handline);color:#1d1206;font-weight:700;font-size:14px;border-radius:8px;padding:2px 10px;margin-bottom:8px}
 .hand li,.card li{margin-bottom:7px}.card ul,.card ol{margin:0;padding-left:20px}
-#box{height:80px;max-width:100%;background:#ffcc00;border-radius:12px;border:1px solid #0004}
 #test{position:fixed;inset:0;background:#808080;z-index:9;display:none;user-select:none;-webkit-user-select:none;touch-action:manipulation;color:#111}
 #test.on{display:block}#cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #fix{position:absolute;transform:translate(-50%,-50%);width:14px;height:14px;border-radius:50%;background:#c40000;pointer-events:none}
@@ -56,13 +55,7 @@ details{border-top:1px solid var(--line);padding:4px 0}details:first-of-type{mar
       <div class="row" style="margin-top:12px"><button class="go" id="next">Next</button><button id="demo">Try it yourself (not saved)</button></div>
       <p class="mute" id="why" style="margin:10px 0 0"></p>
       <div class="week" id="week"></div>
-    </div>
-    <div class="card" id="calcard">
-      <h3>Screen size</h3>
-      <p>Hold a bank card flat against the yellow box. Drag the slider until the box is as wide as the card, then press Done. Use this same screen every day.</p>
-      <div id="box"></div>
-      <p style="margin:10px 0"><label>Box width <input type="range" id="cw" min="200" max="720" style="width:min(100%,420px);vertical-align:middle;accent-color:#c79a00"></label></p>
-      <button id="caldone">Done</button>
+      <p class="mute" id="scr" style="margin:12px 0 0"></p>
     </div>
   </section>
 
@@ -76,8 +69,8 @@ details{border-top:1px solid var(--line);padding:4px 0}details:first-of-type{mar
   <details class="noprint"><summary>The full schedule</summary>
     <div class="scroll card"><table>
       <tr><th>When</th><th>On this page</th><th>In person</th></tr>
-      <tr><td><b>Before day 1</b></td><td>Set the screen size</td><td>Doctors' OK, formal field test, chin rest</td></tr>
-      <tr><td><b>Day 1</b></td><td>Find his border (about 10 min). Good-side check (about 5 min)</td><td>Someone sits beside him</td></tr>
+      <tr><td><b>Before day 1</b></td><td>–</td><td>Doctors' OK, formal field test, chin rest</td></tr>
+      <tr><td><b>Day 1</b></td><td>Find his starting spot (about 10 min). Good-side check (about 5 min)</td><td>Someone sits beside him</td></tr>
       <tr><td><b>First 10 training days</b></td><td>Motion training: 100 tries a day, then 200 from the sixth day</td><td>Table search, 10 min, 3 days a week</td></tr>
       <tr><td><b>After that, up to 6 months</b></td><td>Motion training: 300 tries a day (15–25 min), 5 days a week. Good-side check every 2 weeks</td><td>Table search, 10 min, 3 days a week</td></tr>
       <tr><td><b>About every 3 months</b></td><td>Print the progress page for his doctors</td><td>Formal field test. This is the only real proof of change</td></tr>
@@ -90,7 +83,7 @@ details{border-top:1px solid var(--line);padding:4px 0}details:first-of-type{mar
     <div class="card"><h3>Motion (use this one)</h3><p>A patch of small black dots drifts left or right for half a second. He says which way. As he improves, the dots scatter more. It's the exercise used in the randomized trial.</p>
       <h3>Stripes (the alternative)</h3><p>A striped patch appears for half a second. He says if the stripes run up and down or side to side. Switch to it if moving dots bother him. Don't mix the two in one sitting.</p>
       <div class="row"><button data-t="motion">Motion</button><button data-t="stripes">Stripes</button></div></div>
-    <div class="card"><h3>Training spot</h3><p id="spottxt"></p><div class="row"><button id="remap">Find his border again</button><button id="swap">Use the other spot</button></div>
+    <div class="card"><h3>Training spot</h3><p id="spottxt"></p><div class="row"><button id="remap">Find his starting spot again</button><button id="swap">Use the other spot</button></div>
       <p class="mute" style="margin:10px 0 0">The page moves the spot 1 degree further out by itself after 5 training days in a row at the study's passing score.</p></div>
   </details>
 
@@ -141,7 +134,7 @@ details{border-top:1px solid var(--line);padding:4px 0}details:first-of-type{mar
 <script>
 {
 const $ = id => document.getElementById(id), KEY = 'visiontraining-v1', D_MM = 420, RAD = 2.5, BLOCK = 100, REST = 50;
-let db = {v:1, card:428, cal:false, checks:{}, task:'motion', spots:null, spot:0, hist:[]};
+let db = {v:1, task:'motion', spots:null, spot:0, hist:[]};
 try{ Object.assign(db, JSON.parse(localStorage.getItem(KEY) || '{}')); }catch(e){}
 const store = () => { try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){ $('filemsg').textContent = 'This browser is not saving results. Check that private browsing is off.'; } };
 const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -180,12 +173,11 @@ function maybeMove(){
 
 /* ---------- what's next ---------- */
 function step(){
-  if (!db.cal) return {id:'cal', label:'Set the screen size', why:'Use the yellow box below.'};
-  if (!db.spots) return {id:'map', label:'Next: find his border', why:'About 10 minutes. It finds where he drops to guessing, which is where training happens.'};
-  if (!spot()) return {id:'map', label:'Find his border again', why:'He never dropped to guessing on this screen, in either row. That means this training has nowhere to work: the study trained only places where people were guessing. That is good news about this part of his vision. Show this to his doctors.'};
+  if (!db.spots) return {id:'map', label:'Next: find his starting spot', why:'About 10 minutes. It finds the place where his side vision fades. Training happens there.'};
+  if (!spot()) return {id:'map', label:'Find his starting spot again', why:'He never dropped to guessing on this screen, in either row. That means this training has nowhere to work: the study trained only places where people were guessing. That is good news about this part of his vision. Show this to his doctors.'};
   const g = lastGood();
-  if (!g || !goodRef() && db.task === 'motion' && !g || Date.now()-g.ts > 14*864e5 && !doneToday()) return {id:'good', label:'Next: good-side check', why:'100 tries on his stronger side, about 5 minutes. It sets the score he is aiming for.'};
-  if (!goodRef()) return {id:'good', label:'Next: good-side check', why:'The training spot moved, so the target score needs a fresh check on his stronger side.'};
+  if (!g || !goodRef() && db.task === 'motion' && !g || Date.now()-g.ts > 14*864e5 && !doneToday()) return {id:'good', label:'Next: check his good side', why:'100 tries on his stronger side, about 5 minutes. It sets the score he is aiming for.'};
+  if (!goodRef()) return {id:'good', label:'Next: check his good side', why:'The training spot moved, so the target score needs a fresh check on his stronger side.'};
   const n = doneToday(), want = goal();
   if (n < want) return {id:'train', label:n ? `Next block (${Math.min(BLOCK, want-n)} tries)` : 'Start today\'s training', why:n ? 'Take a break of a few minutes first.' : `${db.task === 'motion' ? 'He says which way the dots drift: left or right.' : 'He says which way the stripes run.'} It will feel like guessing at first. That's expected.`};
   return {id:'train', label:'Extra block (optional)', why:'Done for today. More is not needed.', done:true};
@@ -193,10 +185,9 @@ function step(){
 function draw(){
   maybeMove();
   document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === db.task));
-  $('box').style.width = db.card+'px'; $('cw').value = db.card; $('calcard').style.display = db.cal ? 'none' : '';
   const s = step(), n = doneToday(), want = goal(), sp = spot();
-  $('next').textContent = s.label; $('next').disabled = !!s.off || s.id === 'cal'; $('next').className = s.done ? '' : 'go'; $('why').textContent = s.why;
-  $('status').innerHTML = sp && db.cal ? `<h3>${n >= want ? 'Done for today' : `Today's goal: ${want} tries`}</h3><div class="track"><i style="width:${Math.min(100,100*n/want)}%"></i></div><div class="mute">${n} of ${want} done${sp.movedOn === dayKey(Date.now()) ? ' • The spot moved 1° further out today.' : ''}</div>` : '<h3>Getting ready</h3>';
+  $('next').textContent = s.label; $('next').disabled = !!s.off; $('next').className = s.done ? '' : 'go'; $('why').textContent = s.why;
+  $('status').innerHTML = sp ? `<h3>${n >= want ? 'Done for today' : `Today's goal: ${want} tries`}</h3><div class="track"><i style="width:${Math.min(100,100*n/want)}%"></i></div><div class="mute">${n} of ${want} done${sp.movedOn === dayKey(Date.now()) ? ' • The spot moved 1° further out today.' : ''}</div>` : '<h3>Day 1 setup</h3>';
   const now = new Date(), mon = new Date(now); mon.setDate(now.getDate()-(now.getDay()+6)%7); const td = trainedDays();
   let c = 0; $('week').innerHTML = [0,1,2,3,4,5,6].map(i => { const d = new Date(mon); d.setDate(mon.getDate()+i); const on = td.includes(dayKey(d)); c += on; return `<span class="${on ? 'on' : ''}">${'MTWTFSS'[i]}<br>${on ? '✓' : '·'}</span>`; }).join('');
   $('week').title = `${c} of 5 days this week`;
@@ -221,7 +212,7 @@ function drawProgress(){
 
 /* ---------- geometry: degrees from the red spot, eyes 42 cm away ---------- */
 function geo(w = innerWidth, h = innerHeight){
-  const dp = D_MM*db.card/85.6, px = d => Math.tan(d*Math.PI/180)*dp, deg = p => Math.atan(p/dp)*180/Math.PI, cx = w*.92, cy = Math.max(96, h*.1);
+  const dp = D_MM*VisionData.screenInfo().card/85.6, px = d => Math.tan(d*Math.PI/180)*dp, deg = p => Math.atan(p/dp)*180/Math.PI, cx = w*.92, cy = Math.max(96, h*.1);
   const scale = (x,y) => dp*Math.PI/180/Math.pow(Math.cos(Math.hypot(x,y)*Math.PI/180), 1.5); /* pixels per degree out at the patch */
   let maxX = 3, maxY = 3; while (maxX < 45 && px(maxX+.5)+RAD*scale(maxX+.5,5)+4 < cx) maxX += .5; while (maxY < 40 && px(maxY+.5)+RAD*scale(5,maxY+.5)+4 < h-cy) maxY += .5;
   return {w, h, cx, cy, px, deg, scale, maxX, maxY};
@@ -318,8 +309,7 @@ $('next').addEventListener('click', () => { const s = step(); if (['map','good',
 $('demo').addEventListener('click', () => begin('demo'));
 $('remap').addEventListener('click', () => begin('map'));
 $('swap').addEventListener('click', () => { db.spot = (db.spot+1)%db.spots.found.length; store(); draw(); });
-$('cw').addEventListener('input', e => { db.card = +e.target.value; $('box').style.width = db.card+'px'; });
-$('caldone').addEventListener('click', () => { db.cal = true; store(); draw(); });
+VisionData.screenPicker($('scr'), draw);
 document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { db.task = b.dataset.t; store(); draw(); }));
 $('test').addEventListener('pointerdown', e => { if (e.target.closest('button')) return; e.preventDefault(); tap(); });
 $('ans').addEventListener('click', e => { const b = e.target.closest('button'); if (b) answer(b.dataset.a); });

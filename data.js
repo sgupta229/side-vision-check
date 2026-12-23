@@ -55,5 +55,18 @@ window.VisionData = (() => {
     $(ids.csv).addEventListener('click', () => say(csv())); $(ids.save).addEventListener('click', () => say(backup())); $(ids.load).addEventListener('click', () => $(ids.file).click());
     $(ids.file).addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try{ const n = await restore(f); sessionStorage.setItem('vision-restored', n); location.reload(); }catch(err){ say(err.message); } });
   }
-  return {wire, rows};
+  /* Browsers don't report a screen's physical size. MacBook screens are recognised by their resolution; other screens get the most common size
+     for theirs. A size picked by hand is remembered for that resolution. */
+  const SCREENS = 'vision-screens', MACS = {14.2:['1512x982','1800x1169','1352x878'], 16.2:['1728x1117','2056x1329','1496x967'], 13.6:['1470x956','1280x832'], 15.3:['1710x1107','1920x1243'], 13.3:['1440x900','1280x800'], 16:['1792x1120','2048x1280']};
+  function screenInfo(){
+    const w = Math.max(screen.width, screen.height), h = Math.min(screen.width, screen.height), key = `${w}x${h}`, mine = get(SCREENS, {})[key], mac = /Mac/.test(navigator.platform) && Object.keys(MACS).find(k => MACS[k].includes(key));
+    const diag = mine || +mac || (w >= 3000 ? 32 : w >= 2400 ? 27 : w >= 1900 ? 24 : w >= 1200 ? 14 : 11);
+    return {diag, mine:!!mine, sure:!!(mine || mac), card:85.6*Math.hypot(w,h)/(diag*25.4)}; /* card = how many pixels 85.6 mm takes up */
+  }
+  function screenPicker(el, changed){
+    const show = open => { const s = screenInfo(); el.innerHTML = open ? `<b>How big is this screen, corner to corner?</b><div class="seg row" style="margin-top:8px">${[13,14,15,16,24,27,32].map(n => `<button type="button" data-in="${n}">${n} inch</button>`).join('')}</div>` : `Screen: ${s.sure ? '' : 'about '}${Math.round(s.diag)} inches (${s.mine ? 'set by you' : s.sure ? 'detected' : 'best guess'}). <a href="#" data-ch>Change</a>`; };
+    el.addEventListener('click', e => { const b = e.target.closest('[data-in]'); if (b){ const s = screen, m = get(SCREENS, {}); m[`${Math.max(s.width,s.height)}x${Math.min(s.width,s.height)}`] = +b.dataset.in; put(SCREENS, m); show(false); if (changed) changed(); } else if (e.target.closest('[data-ch]')){ e.preventDefault(); show(true); } });
+    show(false); addEventListener('focus', () => { if (!el.querySelector('[data-in]')) show(false); });
+  }
+  return {wire, rows, screenInfo, screenPicker};
 })();

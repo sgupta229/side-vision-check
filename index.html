@@ -58,7 +58,6 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .modes.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .grp{font-size:17px;color:var(--mute);margin:18px 0 8px}
 #edgenote{margin:16px 0 0}
-#card{max-width:100%;height:90px;border-radius:12px;background:#ffcc00;border:1px solid #0004}
 .mode{display:block;text-align:left;padding:18px;border-radius:16px;height:100%}
 .mode b{display:block;font-size:20px;margin-bottom:4px}
 .mode span{color:var(--mute);font-size:15px}
@@ -92,14 +91,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
   </div>
   <p class="note" id="edgenote" style="display:none"></p>
   <div class="note" id="limitset" style="display:none;margin:16px 0 0">
-    <b>Before the first round</b>
-    <ol style="margin:6px 0 12px;padding-left:22px">
-      <li>Pick how far his eyes are from the screen, below, and keep that distance every time. Closer lets the dot go further out.</li>
-      <li>Hold a bank card flat against the yellow box and drag the slider until the box is the same width. This lets the page measure in degrees.</li>
-    </ol>
-    <div id="card" aria-hidden="true"></div>
-    <label style="display:block;margin-top:10px">Box width <input type="range" id="cardw" min="200" max="720" step="1" style="width:min(100%,420px);vertical-align:middle;accent-color:#c79a00"></label>
-    <div id="cardmsg" style="margin-top:4px"></div>
+    <div id="scr"></div>
     <p style="margin:12px 0 0">Experimental: based on research methods, but not a proven treatment. The dot blinks. <b>Ask his doctor first whether blinking targets are OK for him</b>, especially if he has had a seizure or a stroke. Stop if he gets a headache or feels unwell.</p>
   </div>
 
@@ -248,7 +240,7 @@ th{color:var(--mute);font-weight:700}
 <script>
 {
 const $ = id => document.getElementById(id);
-const S = {mode:'flash', eye:'left', color:'mixed', size:'30', pace:'normal', level:'1', dist:'40', cols:'3', cardpx:428, cal:false};
+const S = {mode:'flash', eye:'left', color:'mixed', size:'30', pace:'normal', level:'1', dist:'40', cols:'3'};
 const PAL = ['#ffffff','#ffcc00','#ff5a5f','#3dd68c','#4da3ff'];
 const MODE_NAME = {flash:'Flashing dots', kinetic:'Moving dot', fingers:'Count the fingers', search:'Find the number', edge:'Push the edge', limit:'Color at the edge'};
 const EYE_NAME = {left:'Left eye', right:'Right eye', both:'Both eyes'};
@@ -265,8 +257,6 @@ function paint(){
   if (S.mode === 'edge') queueMicrotask(edgeNote);
   $('limitset').style.display = S.mode === 'limit' ? '' : 'none';
   $('sit').textContent = S.mode === 'limit' ? 'Sit at the distance picked above, with the red cross straight in front of him. The page tells you when to slide the screen.' : SIT;
-  $('card').style.width = S.cardpx+'px'; $('cardw').value = S.cardpx;
-  $('cardmsg').textContent = S.cal ? 'Set for this screen.' : 'Not set yet. Until it is, the degrees are only a rough estimate.';
 }
 function edgeNote(){
   const p = edgePlan(loadHist(), S.eye, {...edgeGeo(screen.width, screen.height)}), any = loadHist().some(e => e.m === 'kinetic' && e.x && e.x.done.length >= 15);
@@ -275,7 +265,7 @@ function edgeNote(){
 }
 $('modes').addEventListener('click', e => { const b = e.target.closest('.mode'); if (b){ S.mode = b.dataset.m; if (S.mode === 'edge' || S.mode === 'search' || S.mode === 'limit') S.eye = 'both'; paint(); save(); } });
 document.querySelectorAll('.seg').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (b){ S[g.dataset.k] = b.dataset.v; paint(); save(); } }));
-$('cardw').addEventListener('input', e => { S.cardpx = +e.target.value; S.cal = true; paint(); save(); });
+VisionData.screenPicker($('scr'));
 function save(){ try{ localStorage.setItem('sidevision-settings', JSON.stringify(S)); }catch(e){} }
 try{ Object.assign(S, JSON.parse(localStorage.getItem('sidevision-settings') || '{}')); }catch(e){}
 
@@ -791,7 +781,7 @@ const LCOL = {blue:[0,.297,1], yellow:[.43,.277,0], red:[1,.10,.11]}; /* linear 
 const LBTN = {blue:['Blue','#4da3ff'], yellow:['Yellow','#ffd21f'], red:['Red','#ff5a5f']};
 const LMIN = 2.5, BLINK = [100,160,260], PER_DIR = 16;
 const lcss = (c, k) => `rgb(${LCOL[c].map(v => Math.round(255*(v*k <= .0031308 ? 12.92*v*k : 1.055*Math.pow(v*k,1/2.4)-.055))).join(',')})`;
-const limGeo = (w = innerWidth, h = innerHeight) => ({w, h, cx:w*.9, cy:Math.max(92, h*.1), ppd:(+S.dist)*10*S.cardpx/85.6});
+const limGeo = (w = innerWidth, h = innerHeight) => ({w, h, cx:w*.9, cy:Math.max(92, h*.1), ppd:(+S.dist)*10*VisionData.screenInfo().card/85.6});
 const degPx = (g, d) => Math.tan(d*Math.PI/180)*g.ppd, pxDeg = (g, px) => Math.atan(px/g.ppd)*180/Math.PI;
 const dotPx = (g, d) => Math.max(14, degPx(g, .8+.06*d)); /* side vision needs bigger targets, so the dot grows as it moves out */
 function limMax(g, th){ let d = LMIN; while (d < 60){ const n = d+.5, r = degPx(g,n), m = dotPx(g,n)/2+6; if (g.cx+cosd(th)*r < m || g.cy-sind(th)*r > g.h-m) break; d = n; } return d; }
@@ -816,7 +806,7 @@ const qLater = (fn, ms) => Q.timers.push(setTimeout(fn, ms));
 const limHist = (h, eye, cols) => h.filter(e => e.m === 'limit' && e.x && e.x.full && e.e === eye && e.x.cols === cols);
 const limTxt = d => `${d.atMax ? 'at least ' : ''}${d.lim}°`;
 function limStart(){
-  Q = {eye:S.eye, pace:S.pace, cols:+S.cols, dist:+S.dist, cal:S.cal, started:new Date(), timers:[], raf:0, moved:0, done:[], phase:'intro', part:0};
+  Q = {eye:S.eye, pace:S.pace, cols:+S.cols, dist:+S.dist, cal:VisionData.screenInfo().sure, started:new Date(), timers:[], raf:0, moved:0, done:[], phase:'intro', part:0};
   $('setup').style.display = 'none'; $('results').style.display = 'none'; $('moved').style.display = ''; test.classList.add('on'); prog.textContent = '';
   try{ test.requestFullscreen?.().catch(()=>{}); }catch(e){}
   const g = limGeo(); placeCross(g.cx, g.cy);
@@ -925,7 +915,7 @@ function limNotes(x){
   n.push(`Weak side by color: ${colWords(x, x.colOk)}.${x.cmp[1] ? ` Stronger side: ${colWords(x, x.cmpCol)}.` : ''}`);
   if (x.cols === 3 && x.cmpCol[2][1] === 3 && x.cmpCol[2][0] <= 1) n.push('He missed red on his stronger side too, so red may just be hard at this distance. Try Blue and yellow only.');
   if (x.dirs.some(d => d.atMax)) n.push('"At least" means the dot reached the edge of the screen. Sit closer or use a bigger screen to go further.');
-  if (!x.cal) n.push('The card was not used to set the screen size, so the degrees are a rough estimate.');
+  if (!x.cal) n.push('The screen size was a guess, so the degrees are approximate.');
   if (x.moved) n.push(`Repeated because his eyes moved: ${x.moved}.`);
   return n;
 }
