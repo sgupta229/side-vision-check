@@ -20,7 +20,6 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 .go{background:var(--acc);color:#15181d;border-color:var(--acc);font-weight:700;font-size:20px;padding:14px 28px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:0 0 14px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.chk{display:flex;gap:12px;align-items:flex-start;padding:7px 0;cursor:pointer}.chk input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:#c79a00}
 .week{display:flex;gap:6px;margin:12px 0 0}.week span{flex:1;max-width:58px;text-align:center;border-radius:10px;border:1px solid var(--line);padding:5px 0;font-size:14px;line-height:1.25}.week .on{background:#2fb36d;color:#0c1a12;border-color:#2fb36d;font-weight:700}
 .track{height:16px;border-radius:8px;background:var(--line);overflow:hidden;margin:8px 0}.track i{display:block;height:100%;background:#2fb36d}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute)}
@@ -49,13 +48,6 @@ details{border-top:1px solid var(--line);padding:4px 0}details:first-of-type{mar
     <li>He says which way: left or right. If he isn't sure, he guesses.</li>
     <li>You press the arrow key for his answer. Repeat until the bar is full.</li></ol></div>
   <p class="mute">Use a 24 to 27 inch monitor if you can, not a TV. Home practice, not a proven treatment. Results stay in this browser.</p>
-
-  <div class="card noprint" id="gate">
-    <h3>Before the first day</h3>
-    <label class="chk"><input type="checkbox" data-c="doc"><span><b>His doctors know about this plan and say it's OK.</b> Ask: is the vision loss from the eye or the brain? Any seizure risk with moving patterns on a screen? The studies left out people with eye disease, so if the damage is in the eye, this plan doesn't fit him.</span></label>
-    <label class="chk"><input type="checkbox" data-c="field"><span>He has had a formal visual field test, to compare with later.</span></label>
-    <label class="chk"><input type="checkbox" data-c="chin"><span>There is a chin rest (or a firm stack of books) that holds his eyes 16.5 inches (42 cm) from the screen.</span></label>
-  </div>
 
   <section id="today" class="noprint">
     <h2>Today</h2>
@@ -189,7 +181,6 @@ function maybeMove(){
 /* ---------- what's next ---------- */
 function step(){
   if (!db.cal) return {id:'cal', label:'Set the screen size', why:'Use the yellow box below.'};
-  if (!db.checks.doc) return {id:'gate', label:'Next: find his border', why:"First tick the doctors' box above. You can try it yourself without that.", off:true};
   if (!db.spots) return {id:'map', label:'Next: find his border', why:'About 10 minutes. It finds where he drops to guessing, which is where training happens.'};
   if (!spot()) return {id:'map', label:'Find his border again', why:'He never dropped to guessing on this screen, in either row. That means this training has nowhere to work: the study trained only places where people were guessing. That is good news about this part of his vision. Show this to his doctors.'};
   const g = lastGood();
@@ -201,7 +192,6 @@ function step(){
 }
 function draw(){
   maybeMove();
-  document.querySelectorAll('[data-c]').forEach(b => b.checked = !!db.checks[b.dataset.c]);
   document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === db.task));
   $('box').style.width = db.card+'px'; $('cw').value = db.card; $('calcard').style.display = db.cal ? 'none' : '';
   const s = step(), n = doneToday(), want = goal(), sp = spot();
@@ -211,7 +201,7 @@ function draw(){
   let c = 0; $('week').innerHTML = [0,1,2,3,4,5,6].map(i => { const d = new Date(mon); d.setDate(mon.getDate()+i); const on = td.includes(dayKey(d)); c += on; return `<span class="${on ? 'on' : ''}">${'MTWTFSS'[i]}<br>${on ? '✓' : '·'}</span>`; }).join('');
   $('week').title = `${c} of 5 days this week`;
   $('spottxt').innerHTML = sp ? `<b>${sp.x}° to the left and ${sp.y}° down</b> from the red spot.${sp.moves ? ` It has moved out ${sp.moves}° since the start.` : ''}${sp.edge ? ' It has reached the edge of this screen.' : ''}` : 'Not found yet.';
-  $('swap').style.display = db.spots && db.spots.found.length > 1 ? '' : 'none'; $('remap').disabled = !db.spots || !db.checks.doc;
+  $('swap').style.display = db.spots && db.spots.found.length > 1 ? '' : 'none'; $('remap').disabled = !db.spots;
   drawProgress();
 }
 function drawProgress(){
@@ -330,7 +320,6 @@ $('remap').addEventListener('click', () => begin('map'));
 $('swap').addEventListener('click', () => { db.spot = (db.spot+1)%db.spots.found.length; store(); draw(); });
 $('cw').addEventListener('input', e => { db.card = +e.target.value; $('box').style.width = db.card+'px'; });
 $('caldone').addEventListener('click', () => { db.cal = true; store(); draw(); });
-document.querySelectorAll('[data-c]').forEach(b => b.addEventListener('change', () => { db.checks[b.dataset.c] = b.checked; store(); draw(); }));
 document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { db.task = b.dataset.t; store(); draw(); }));
 $('test').addEventListener('pointerdown', e => { if (e.target.closest('button')) return; e.preventDefault(); tap(); });
 $('ans').addEventListener('click', e => { const b = e.target.closest('button'); if (b) answer(b.dataset.a); });
