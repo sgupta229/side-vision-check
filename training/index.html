@@ -49,7 +49,7 @@ details{border-top:1px solid var(--line);padding:4px 0}details:first-of-type{mar
     <li>A beep sounds and small dots show for half a second, down and to his left. They drift left or right.</li>
     <li>He says which way: left or right. If he isn't sure, he guesses.</li>
     <li>You press the arrow key for his answer (or he does, without looking down). Repeat until the bar is full.</li></ol></div>
-  <p class="mute"><b>Every time:</b> dim room, chin rest, sound on, and glasses that are sharp at 16.5 inches. <a href="#setup" id="setuplink">Full setup list</a>. The dots are sharpest on a MacBook's own screen or a 4K monitor. Not a TV. Home practice, not a proven treatment. Results stay in this browser.</p>
+  <p class="mute"><b>Every time:</b> dim room, chin rest, sound on, and glasses that are sharp at 16.5 inches. <a href="#setup" id="setuplink">Full setup list</a>. The dots are sharpest on a MacBook's own screen or a 4K monitor. Not a TV. Home practice, not a proven treatment.</p>
 
   <section id="today" class="noprint">
     <h2>Today</h2>
@@ -65,8 +65,13 @@ details{border-top:1px solid var(--line);padding:4px 0}details:first-of-type{mar
   <section>
     <h2>Progress</h2>
     <div class="card" id="prog"></div>
-    <div class="row noprint"><button id="csv">Export spreadsheet</button><button id="print">Print or save as PDF</button><button id="save">Download backup</button><button id="load">Restore backup</button><input type="file" id="file" accept=".json,application/json" hidden></div>
-    <p class="mute noprint" id="filemsg" style="margin-top:8px">The spreadsheet and backup include the tests from the main page too. Back up weekly.</p>
+    <div class="row noprint"><button id="csv">Export spreadsheet</button><button id="each">Export every try</button><button id="print">Print or save as PDF</button><button id="save">Download backup</button><button id="load">Restore backup</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+    <p class="mute noprint" id="filemsg" style="margin-top:8px">The spreadsheet and backup include the tests from the main page too.</p>
+  </section>
+
+  <section class="noprint">
+    <h2>All sessions</h2>
+    <div class="card" id="all"></div>
   </section>
 
   <details class="noprint"><summary>The full schedule</summary>
@@ -144,7 +149,7 @@ details{border-top:1px solid var(--line);padding:4px 0}details:first-of-type{mar
   <div id="msg"></div><div id="ans"></div>
 </section>
 
-<script src="../data.js?v=22e3cca6"></script>
+<script src="../data.js?v=d06c4196"></script>
 <script>
 {
 const $ = id => document.getElementById(id), KEY = 'visiontraining-v1', D_MM = 420, RAD = 2.5, BLOCK = 100, REST = 50;
@@ -152,9 +157,11 @@ const NORMAL = 'about 280 to 310°'; /* the patients' good side: Huxlin et al., 
 const SV = 2; /* version of the exercise. Scores from different versions can't be compared, so they are never mixed */
 let db = {v:1, task:'motion', spots:null, spot:0, hist:[]};
 /* read again before every step, so two open tabs, or one left open overnight, never overwrite each other's results */
-const load = () => { try{ const t = localStorage.getItem(KEY); if (t) db = {v:1, task:'motion', spots:null, spot:0, hist:[], ...JSON.parse(t)}; }catch(e){} };
+let kept = false; /* this browser can save. Then nothing saved means nothing here, for example after signing out */
+const load = () => { try{ const t = localStorage.getItem(KEY); if (t || kept) db = {v:1, task:'motion', spots:null, spot:0, hist:[], ...JSON.parse(t || '{}')}; if (t) kept = true; }catch(e){} };
 load();
-const store = () => { try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){ $('filemsg').textContent = 'This browser is not saving results. Check that private browsing is off.'; } };
+const store = () => { try{ localStorage.setItem(KEY, JSON.stringify(db)); kept = true; }catch(e){ $('filemsg').textContent = 'This browser is not saving results. Check that private browsing is off.'; } window.VisionSync?.changed(); };
+const chosen = () => { db.at = Date.now(); store(); }; /* after a choice or a finished search: this is now the newest version of where he is, on every computer */
 const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dayKey = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 const shortDay = k => new Date(k+'T12:00').toLocaleDateString([], {month:'short', day:'numeric'});
@@ -199,7 +206,7 @@ function maybeMove(){
     /* the study's sessions were 300 tries, so only full days count, and only those since the last search */
     const d = days(db.task, h => same(h,s) && h.ts > spots().ts).filter(x => x.k < t && x.n >= 300).slice(-5), ref = goodRef(s);
     if (d.length < 5 || !d.every(x => passed(x, ref)) || doneToday(s)) continue;
-    if (!g.fits(s.x+1, s.y)){ s.edge = true; store(); continue; }
+    if (!g.fits(s.x+1, s.y)){ if (!s.edge){ s.edge = true; store(); } continue; }
     s.moves = (s.moves||0)+1; s.x = +(s.x+1).toFixed(1); s.movedOn = t; store();
   }
 }
@@ -215,13 +222,19 @@ const leftAll = rows => rows.reduce((a,r) => a+left(r), 0);
 const toGo = rows => { const n = 25*Math.round(leftAll(rows)/25); return n > 25 ? `about ${n} to go` : 'nearly there'; };
 const share = (rows, done) => { const l = leftAll(rows); return Math.min(.98, Math.max(.02, done === null || done === undefined ? 1-l/(ROW*rows.length) : done/(done+l))); };
 /* searches begun before places were written down one by one: what the row itself still tells */
-const known = r => { const a = [], g = r.end === 'found' ? r.x : r.hi; if (r.lo != null){ for (let x = 4; x < r.lo; x += 3) a.push({x, r:'seen'}); a.push({x:r.lo, r:'seen'}); } if (g != null) a.push({x:g, r:'guess'}); return a; };
+const known = r => { const a = [], g = r.end === 'found' ? r.x : r.hi, lo = r.lo ?? (r.end === 'found' && r.x > 3 ? r.x-1 : null); if (lo !== null){ for (let x = 4; x < lo; x += 3) a.push({x, r:'seen'}); a.push({x:lo, r:'seen'}); } if (g != null) a.push({x:g, r:'guess'}); return a; };
 const places = r => { const m = {}; for (const p of r.log || known(r)) m[p.x] = p; if (!r.end && r.n) m[r.x] = {x:r.x, n:r.n, ok:r.ok, r:'now'}; return Object.values(m).sort((a,b) => a.x-b.x); };
+/* a row in words */
+const say = r => { const seen = Math.max(0, ...places(r).filter(p => p.r === 'seen').map(p => p.x));
+  return r.end === 'found' ? `${seen ? `he can tell which way the dots go out to ${seen}° left, and is guessing at ${r.x}°.` : `he is ${r.x <= 4 ? 'already guessing close to the middle, at' : 'guessing at'} ${r.x}°.`} Training starts at ${r.x}°.` : r.end === 'edge' ? 'he can tell all the way to the edge of this screen.' : r.n || seen ? `${seen ? `he can tell which way the dots go out to ${seen}° left so far.` : 'nothing settled yet.'} Now testing ${r.x}°${r.n ? `: ${r.ok} of ${r.n} right` : ''}.` : 'not started.'; };
+const cap = w => w[0].toUpperCase()+w.slice(1);
 /* what is kept once a row is finished */
 const rowDone = x => ({y:x.y, x:x.x, end:x.end, log:x.log || known(x)});
 function foundSpot(rows, ts, done){ delete db.draft; delete db.alt; db.spot = 0; db.spots = {sv:SV, ts, done, found:rows.filter(x => x.end === 'found').map(x => ({x:x.x, y:x.y})), rows:rows.map(rowDone)}; }
 /* One row is enough to start. A search saved while this page still went through two rows is finished if its first row is; a second row he had begun is kept for later */
 function settle(){
+  /* searches finished before each sitting was written down: list them once, so the history starts with how his spot was found */
+  if (spots() && (spots().rows || []).length && !db.hist.some(h => h.kind === 'map')){ db.hist.push({sv:SV, ts:db.spots.ts, kind:'map', task:'motion', n:db.spots.done || 0, ok:0, chk:0, chkN:0, rep:0, redo:0, rows:db.spots.rows}); db.hist.sort((a,b) => a.ts-b.ts); store(); }
   const q = draft(); if (!q || q.rows.length < 2 || q.rows[0].end === 'edge') return; const [a,b] = q.rows;
   if (!a.end) q.rows = [a]; else { foundSpot([a], q.ts, null); if (b.n || b.lo != null || !b.scan) db.draft = {...q, second:true, done:null, rows:[b]}; }
   store();
@@ -235,11 +248,9 @@ function searchMap(q){
     g += `<line x1="${X(D)}" x2="${X(1)}" y1="${Y(i)}" y2="${Y(i)}" stroke="var(--line)" stroke-width="2"/><text x="${W}" y="${Y(i)+4}" text-anchor="end" font-size="13" fill="currentColor">${r.y}° ↓</text>`;
     for (const p of all[i]){ const seen = p.r === 'seen', gs = p.r === 'guess' || p.r === 'unsure' && p.ok <= .6*p.n; g += `<circle cx="${X(p.x)}" cy="${Y(i)}" r="${rad}" fill="${seen ? '#2fb36d' : gs ? '#8b919b' : 'var(--card)'}" stroke="${seen ? '#2fb36d' : gs ? '#8b919b' : 'currentColor'}" stroke-width="1.5"${p.r === 'now' ? ' stroke-dasharray="4 3"' : ''}/>`+(p.n ? `<text x="${X(p.x)}" y="${Y(i)+rad*.27}" text-anchor="middle" font-size="${Math.min(12, rad*.78)}" font-weight="700" fill="${seen || gs ? '#0c1210' : 'currentColor'}">${Math.round(100*p.ok/p.n)}</text>` : ''); }
   });
-  const say = r => { const seen = Math.max(0, ...places(r).filter(p => p.r === 'seen').map(p => p.x));
-    return r.end === 'found' ? `${seen ? `he can tell which way the dots go out to ${seen}° left, and is guessing at ${r.x}°.` : `he is ${r.x <= 4 ? 'already guessing close to the middle, at' : 'guessing at'} ${r.x}°.`} Training starts at ${r.x}°.` : r.end === 'edge' ? 'he can tell all the way to the edge of this screen.' : r.n || seen ? `${seen ? `he can tell which way the dots go out to ${seen}° left so far.` : 'nothing settled yet.'} Now testing ${r.x}°${r.n ? `: ${r.ok} of ${r.n} right` : ''}.` : 'not started.'; };
   return `<h3>Finding his starting spot: ${q.part ? 'results so far' : 'results'}</h3><div class="scroll"><svg class="map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of the places tested in his lower-left view">${g}</svg></div>
     <p class="mute">The numbers are percent right. Guessing gets about 50. Green: he can tell. Gray: he is guessing (60 or less). White: not settled yet.${all.flat().some(p => !p.n) ? ' No number: tested before the page kept them.' : ''}</p>
-    ${q.rows.map((r,i) => { const w = say(r); return `<p style="margin:0 0 4px">${q.rows.length > 1 ? `<b>${i ? 'Lower' : 'Upper'} row:</b> ${w}${!q.part && !r.end ? ' This row is only for a second spot, which is optional.' : ''}` : w[0].toUpperCase()+w.slice(1)}</p>`; }).join('')}`;
+    ${q.rows.map((r,i) => { const w = say(r); return `<p style="margin:0 0 4px">${q.rows.length > 1 ? `<b>${i ? 'Lower' : 'Upper'} row:</b> ${w}${!q.part && !r.end ? ' This row is only for a second spot, which is optional.' : ''}` : cap(w)}</p>`; }).join('')}`;
 }
 
 /* ---------- what's next ---------- */
@@ -261,17 +272,23 @@ function draw(){
   document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === db.task));
   const s = step(), sp = spot(), n = doneToday(), want = goal(), nm = sp && spotName(sp);
   $('next').textContent = s.label; $('next').disabled = !!s.off; $('next').className = s.done ? '' : 'go'; $('why').textContent = note || s.why;
-  const d = draft(), bar = f => `<div class="track"><i style="width:${Math.min(100, 100*f)}%"></i></div>`, first = !trainedDays().length;
+  const d = draft(), row = sp && (spots().rows || []).find(r => r.y === sp.y), right = n ? days(db.task, h => same(h,sp)).filter(x => x.k === dayKey(Date.now()))[0].pct : 0, bar = f => `<div class="track"><i style="width:${Math.min(100, 100*f)}%"></i></div>`, first = !trainedDays().length;
   $('status').innerHTML = !sp ? spots() ? '<h3>No starting spot found</h3>' : `<h3>Setup, step 1 of 2: finding his starting spot</h3>${bar(d ? share(d.rows, d.done) : 0)}<div class="mute">${d ? `${d.done ? `${d.done} tries done` : 'Part-way'}, ${toGo(d.rows)}. His results so far are under Progress.` : 'Not started'}</div>`
     : s.id === 'good' ? `<h3>${first ? 'Setup, step 2 of 2: his good side' : 'First, his good side'}</h3><div class="mute">${first ? `Starting spot found: ${sp.x}° left, ${sp.y}° down. Next, 100 tries on his stronger side. Then training starts, at ${want} a day.` : `100 tries. Then today's training: ${want} tries.`}</div>`
-    : `<h3>${n >= want ? `Done for today${nm ? `: ${nm}` : ''}` : `Today's goal${nm ? `, ${nm}` : ''}: ${want} tries`}</h3>${bar(n/want)}<div class="mute">${n} of ${want} done${sp.movedOn === dayKey(Date.now()) ? ' • The spot moved 1° further out today.' : ''}</div>`;
+    : `${first && !n && row ? `<h3>Setup is done</h3><p style="margin:0 0 16px">${cap(say(row))} ${goodLine(sp)}</p>` : ''}<h3>${n >= want ? `Done for today${nm ? `: ${nm}` : ''}` : `Today's goal${nm ? `, ${nm}` : ''}: ${want} tries`}</h3>${bar(n/want)}<div class="mute">${n} of ${want} done${n ? `. ${right}% right today (guessing gets about 50)` : ''}${sp.movedOn === dayKey(Date.now()) ? ' • The spot moved 1° further out today.' : ''}</div>`;
   const now = new Date(), mon = new Date(now); mon.setDate(now.getDate()-(now.getDay()+6)%7); const td = trainedDays();
   let c = 0; $('week').innerHTML = [0,1,2,3,4,5,6].map(i => { const d = new Date(mon); d.setDate(mon.getDate()+i); const on = td.includes(dayKey(d)); c += on; return `<span class="${on ? 'on' : ''}">${'MTWTFSS'[i]}<br>${on ? '✓' : '·'}</span>`; }).join('');
   $('week').title = `${c} of 5 days this week`;
   $('spottxt').innerHTML = sp ? `${nm ? `Now on the ${nm}: ` : ''}<b>${sp.x}° to the left and ${sp.y}° down</b> from the red spot.${sp.moves ? ` It has moved out ${sp.moves}° since the start.` : ''}${sp.edge ? ' It has reached the edge of this screen.' : ''}` : 'Not found yet.';
   $('swap').style.display = spots() && spots().found.length > 1 ? '' : 'none'; $('regood').disabled = !sp; $('remap').disabled = !spots(); $('remap').textContent = draft() ? 'Carry on finding his new spot' : 'Find his starting spot again';
   $('find2').style.display = room() ? '' : 'none'; $('find2').textContent = `${draft2() ? 'Carry on finding' : 'Find'} a second spot (optional)`;
-  drawProgress();
+  drawProgress(); drawAll();
+}
+/* every session from both pages and all his computers */
+let whole = false;
+function drawAll(){
+  const l = VisionData.sessions(), part = whole ? l : l.slice(0,8);
+  $('all').innerHTML = l.length ? `<div class="scroll"><table><tr><th>When</th><th>What he did</th><th>Result</th><th>Tries</th><th>Computer</th></tr>${part.map(s => `<tr><td>${s.t ? esc(new Date(s.t).toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'})) : ''}</td><td>${esc(s.what)}</td><td>${esc(s.result)}</td><td>${s.tries || '–'}</td><td>${esc(s.pc || '–')}</td></tr>`).join('')}</table></div>${l.length > part.length ? `<button id="more" style="margin-top:12px">Show all ${l.length}</button>` : ''}` : '<p class="mute" style="margin:0">Nothing yet. Every session from both pages shows up here.</p>';
 }
 function drawProgress(){
   const n1 = db.hist.filter(h => h.sv !== SV).length, list = (spots() ? spots().found : []).filter(s => days(db.task, h => h.y === s.y).length);
@@ -282,9 +299,9 @@ function drawProgress(){
     $('prog').innerHTML = (map ? map+good+'<p class="mute" style="margin:10px 0 0">Each training day will show up here too.</p>' : '<p class="mute" style="margin:0">Nothing yet. Each training day will show up here.</p>')+old; return;
   }
   const chk = db.hist.filter(h => h.kind === 'train').slice(-5), ck = chk.reduce((a,h) => a+h.chk,0), cn = chk.reduce((a,h) => a+h.chkN,0);
-  $('prog').innerHTML = list.map(chart).join('<div style="height:26px"></div>')+`<p style="margin:12px 0 0">${trainedDays().length} training days so far. Numbers read on the red spot lately: ${ck} of ${cn}.${cn >= 6 && ck/cn < .8 ? ' <b>That is low. His eyes may be leaving the spot, so these scores may not mean much.</b>' : ''}</p>${old}${map ? `<details${q.part ? ' open' : ''}><summary>How his starting spot was found</summary>${map}</details>` : ''}`;
+  $('prog').innerHTML = list.map(chart).join('<div style="height:26px"></div>')+`<p style="margin:12px 0 0">${trainedDays().length} training day${trainedDays().length === 1 ? '' : 's'} so far. Numbers read on the red spot lately: ${ck} of ${cn}.${cn >= 6 && ck/cn < .8 ? ' <b>That is low. His eyes may be leaving the spot, so these scores may not mean much.</b>' : ''}</p>${old}${map ? `<details${q.part ? ' open' : ''}><summary>How his starting spot was found</summary>${map}</details>` : ''}`;
 }
-const goodLine = s => { const ref = goodRef(s), nm = spotName(s); return ref ? `Good side${nm ? `, across from the ${nm}` : ''}: ${db.task === 'motion' ? `${ref.thr}° (in the studies, ${NORMAL})` : `${ref.pct}% right`}.${db.task === 'motion' && ref.thr < LOW ? ' <b>That is low for a good side. Check his glasses, the light and the distance, then check his good side again under Settings.</b>' : ''}` : ''; };
+const goodLine = s => { const ref = goodRef(s), nm = spotName(s); return ref ? `On his good side${nm ? `, across from the ${nm}` : ''}, ${db.task === 'motion' ? `he can tell with the dots scattered up to ${ref.thr}°. In the studies, good sides got ${NORMAL}` : `he gets ${ref.pct}% right`}.${db.task === 'motion' && ref.thr < LOW ? ' <b>That is low for a good side. Check his glasses, the light and the distance, then check his good side again under Settings.</b>' : ''}` : ''; };
 function chart(s){
   const all = days(db.task, h => h.y === s.y), ref = goodRef(s), motion = db.task === 'motion', nm = spotName(s);
   const V = d => motion ? d.thr : d.pct, W = 640, H = 200, L = 44, lo = motion ? 0 : 40, hi = motion ? 360 : 100, X = i => L+14+(all.length > 1 ? i*(W-L-30)/(all.length-1) : 0), Y = v => H-26-(v-lo)*(H-44)/(hi-lo);
@@ -352,7 +369,7 @@ function begin(kind){
   if (R) return; document.activeElement?.blur?.(); note = ''; const second = kind === 'map2', s = spot(), today = dayKey(Date.now()), q = second ? draft2() : draft(); if (second) kind = 'map';
   /* one staircase a day, as in the study: it starts with all the dots together and carries on after a break */
   const last = kind === 'train' && db.hist.filter(h => h.kind === kind && h.sv === SV && h.task === db.task && same(h,s) && dayKey(h.ts) === today).pop();
-  R = {kind, second, task:db.task, started:Date.now(), timers:[], raf:0, n:0, ok:0, lv:{}, chk:0, chkN:0, rep:0, right:0, miss:{}, redo:null, redoN:0, phase:'intro', side:kind === 'good' ? 1 : -1,
+  R = {kind, second, task:db.task, started:Date.now(), timers:[], raf:0, n:0, ok:0, lv:{}, chk:0, chkN:0, rep:0, right:0, miss:{}, redo:null, redoN:0, tries:[], phase:'intro', side:kind === 'good' ? 1 : -1,
     range:last ? last.end : 0, total:kind === 'train' ? Math.max(20, doneToday() >= goal() ? BLOCK : Math.min(BLOCK, goal()-doneToday())) : kind === 'demo' ? 60 : kind === 'good' ? 100 : 0};
   R.at = s ? {x:s.x, y:s.y} : null;
   if (kind === 'map'){ R.rows = q ? JSON.parse(JSON.stringify(q.rows)) : []; R.before = !q ? 0 : q.done ?? null; R.rows.forEach(r => { r.log = r.log || known(r); }); }
@@ -425,13 +442,15 @@ function show(t){
   R.raf = requestAnimationFrame(frame);
 }
 function ask(){ /* the red spot goes with the patch, as in the lab: he can blink and look away until it comes back */
-  R.phase = 'ask'; $('fix').style.display = 'none'; const t = R.cur; $('ans').innerHTML = (t.num ? [['2','2'],['4','4'],['7','7']] : t.task === 'motion' ? [['-1','← Left'],['1','Right →']] : [['-1','← Up and down'],['1','Side to side →']]).map(([v,l]) => `<button data-a="${v}">${l}</button>`).join('');
+  R.phase = 'ask'; R.asked = performance.now(); $('fix').style.display = 'none'; const t = R.cur; $('ans').innerHTML = (t.num ? [['2','2'],['4','4'],['7','7']] : t.task === 'motion' ? [['-1','← Left'],['1','Right →']] : [['-1','← Up and down'],['1','Side to side →']]).map(([v,l]) => `<button data-a="${v}">${l}</button>`).join('');
   $('ans').style.display = 'flex';
 }
+/* every single try, for his account: place, spread, what was shown, his answer, how long he took */
+const jot = (t, v, note) => R.tries.push([...(t.num ? [0,0,0,t.num] : [t.x, t.y, t.range, t.a]), v, Math.round(performance.now()-R.asked), ...(note ? [note] : [])]);
 function answer(v){
   if (!R || R.phase !== 'ask') return; const t = R.cur;
-  if (t.num){ if (!['2','4','7'].includes(v)) return; R.prev = null; R.chkN++; if (v === t.num) R.chk++; tone(v === t.num ? 880 : 240, 140); return trial(); }
-  if (v !== '1' && v !== '-1') return; const ok = +v === t.a; tone(ok ? 880 : 240, 140);
+  if (t.num){ if (!['2','4','7'].includes(v)) return; R.prev = null; R.chkN++; if (v === t.num) R.chk++; jot(t, v, 'number on the red spot'); tone(v === t.num ? 880 : 240, 140); return trial(); }
+  if (v !== '1' && v !== '-1') return; const ok = +v === t.a; jot(t, +v, R.redo && 'repeat, not scored'); tone(ok ? 880 : 240, 140);
   R.prev = JSON.stringify({n:R.n, ok:R.ok, lv:R.lv, range:R.range, right:R.right, miss:R.miss, redo:R.redo, redoN:R.redoN, rows:R.rows});
   if (R.redo){ R.redoN++; if (ok) R.redo = null; return trial(); }
   /* the lab's cure for always giving one answer: 3 wrong in a row to the same direction, and that try repeats, unscored, until it is right */
@@ -446,40 +465,46 @@ function clear(){ R.timers.forEach(clearTimeout); R.timers = []; cancelAnimation
 /* X while a patch or question is up drops that try. X after the answer, before the next beep, takes back the try he just answered */
 function eyesMoved(){
   if (!R || R.phase === 'size') return; const late = R.phase === 'wait' || R.phase === 'intro'; if (late && !R.prev) return;
-  if (late) Object.assign(R, JSON.parse(R.prev)); R.prev = null; R.rep++; tone(200, 1000, true); if (R.phase === 'intro') return;
+  if (late){ Object.assign(R, JSON.parse(R.prev)); if (R.tries.length) R.tries[R.tries.length-1][6] = 'eyes moved, taken back'; } R.prev = null; R.rep++; tone(200, 1000, true); if (R.phase === 'intro') return;
   clear(); R.cur = null; trial();
 }
 function end(){
   if (!R) return; clear(); const r = R; R = null; load(); $('test').classList.remove('on'); $('msg').style.display = 'none';
   try{ if (document.fullscreenElement) document.exitFullscreen(); }catch(e){}
+  const base = {sv:SV, ts:r.started, kind:r.kind, task:r.task, n:r.n, ok:r.ok, chk:r.chk, chkN:r.chkN, rep:r.rep, redo:r.redoN, tries:r.tries};
   if (r.kind === 'map' && r.n){
+    db.hist.push({...base, ...(r.second ? {second:true} : {}), rows:r.rows.map(rowDone)});
     const done = r.before === null ? null : r.before+said(r), hit = r.rows.find(x => x.end === 'found'), over = hit || r.rows.length === (r.second ? 1 : 2) && r.rows.every(x => x.end);
     if (!over){ db.draft = {sv:SV, ts:r.started, task:r.task, done, rows:r.rows, ...(r.second ? {second:true} : {})}; note = 'Saved. It carries on from here next time. His results so far are under Progress.'; }
     else if (!r.second){ foundSpot(r.rows, r.started, done); if (hit) note = 'Starting spot found. He can stop here for today. Next comes his stronger side: 100 tries, about 5 minutes. It sets the score he is aiming for.'; }
     else if (room()){ delete db.draft; db.spots.rows.push(rowDone(r.rows[0])); if (hit) db.spots.found.push({x:hit.x, y:hit.y}); note = hit ? 'Second spot found. Train it after the main one, on days he has the energy.' : 'He can tell all the way across that row, so there is no second spot to train.'; }
   }
-  else if (r.kind !== 'demo' && r.n){ const s = r.at; db.hist.push({sv:SV, ts:r.started, kind:r.kind, task:r.task, x:s.x, y:s.y, n:r.n, ok:r.ok, lv:r.lv, thr:r.task === 'motion' ? threshold(r.lv) : null, end:r.range, chk:r.chk, chkN:r.chkN, rep:r.rep, redo:r.redoN, ...(r.fresh ? {fresh:true} : {})}); }
+  else if (r.kind !== 'demo' && r.n){ const s = r.at; db.hist.push({...base, x:s.x, y:s.y, lv:r.lv, thr:r.task === 'motion' ? threshold(r.lv) : null, end:r.range, ...(r.fresh ? {fresh:true} : {})}); }
   if (r.kind === 'demo' && r.n) note = `Practice run: ${r.ok} of ${r.n} right. Not saved.${r.task === 'motion' && r.n >= 40 ? ` You could tell with the dots scattered up to ${threshold(r.lv)}°. In the studies, people's good side got ${NORMAL}.` : ''}`;
-  if (r.kind !== 'demo' && r.kind !== 'size') store(); draw();
+  if (r.kind === 'map' && r.n) chosen(); else if (r.kind !== 'demo' && r.kind !== 'size') store(); draw();
   $('today').scrollIntoView({block:'start'});
 }
 
 /* ---------- controls ---------- */
 const go = (kind, fresh) => { if (R) return; load(); draw(); begin(kind); if (fresh) R.fresh = true; };
-$('next').addEventListener('click', () => { if (R) return; load(); draw(); let k = step(); if (k.id === 'second'){ db.alt = dayKey(Date.now()); store(); draw(); k = step(); } go(k.id, k.fresh); });
+$('next').addEventListener('click', () => { if (R) return; load(); draw(); let k = step(); if (k.id === 'second'){ db.alt = dayKey(Date.now()); chosen(); draw(); k = step(); } go(k.id, k.fresh); });
 $('demo').addEventListener('click', () => begin('demo'));
 $('remap').addEventListener('click', () => go('map'));
 $('regood').addEventListener('click', () => go('good', true));
 $('find2').addEventListener('click', () => go('map2'));
-$('swap').addEventListener('click', () => { load(); db.spot = 1-at(); delete db.alt; note = ''; store(); draw(); });
+$('swap').addEventListener('click', () => { load(); db.spot = 1-at(); delete db.alt; note = ''; chosen(); draw(); });
 const showSize = VisionData.screenPicker($('scr'), draw, () => begin('size'));
 $('msg').addEventListener('click', e => { if (e.target.id === 'cardok'){ VisionData.setCard(R.card*$('cardsize').value/100); showSize(); if (R.kind === 'size') return end(); layout(); message(R.intro); } });
 addEventListener('resize', () => { if (R) layout(); paintCard(); }); /* the red spot must be in its final place before he lines up with it */
 $('setuplink').addEventListener('click', () => { $('setup').closest('details').open = true; });
-document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { load(); db.task = b.dataset.t; note = ''; store(); draw(); }));
+document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { load(); db.task = b.dataset.t; note = ''; chosen(); draw(); }));
 $('test').addEventListener('pointerdown', e => { if (e.target.closest('button,input')) return; e.preventDefault(); tap(); });
 $('ans').addEventListener('click', e => { const b = e.target.closest('button'); if (b) answer(b.dataset.a); });
 $('moved').addEventListener('click', eyesMoved); $('stop').addEventListener('click', end);
+$('all').addEventListener('click', e => { if (e.target.id === 'more'){ whole = true; drawAll(); } });
+$('each').addEventListener('click', async () => { const m = $('filemsg'); m.textContent = 'Collecting them…'; try{ m.textContent = VisionData.tryCsv(await VisionSync.eachTry()); }catch(e){ m.textContent = 'Can\'t reach his account right now. Try again in a bit.'; } });
+addEventListener('vision-synced', () => { if (!R){ load(); draw(); } }); /* something arrived from another computer */
+VisionData.stayCurrent(() => !!R);
 addEventListener('focus', () => { if (!R){ load(); draw(); } }); addEventListener('storage', e => { if (!R && e.key === KEY){ load(); draw(); } });
 addEventListener('pagehide', () => { if (R) end(); }); /* closing or reloading the page keeps the tries so far */
 /* leaving full screen (the first Esc) stops the block */
@@ -493,5 +518,7 @@ VisionData.wire({csv:'csv', save:'save', load:'load', file:'file', msg:'filemsg'
 draw();
 }
 </script>
+<script src="../supabase.umd.js?v=2.121.0"></script>
+<script src="../sync.js?v=a27c4f9a"></script>
 </body>
 </html>

@@ -208,10 +208,10 @@ th{color:var(--mute);font-weight:700}
 </style>
 <section class="wrap hist">
   <h2>History</h2>
-  <p style="color:var(--mute);margin:0 0 12px;font-size:15px">Saved only in this browser on this device. Tap View to reopen a full result, or tick the tests you want and export them as a PDF. Scores bounce around from day to day, and practice alone raises them, so look at the trend over several weeks. Use the same screen, distance and settings each time.</p>
+  <p style="color:var(--mute);margin:0 0 12px;font-size:15px">Tap View to reopen a full result, or tick the tests you want and export them as a PDF. Scores bounce around from day to day, and practice alone raises them, so look at the trend over several weeks. Use the same screen, distance and settings each time.</p>
   <div class="scroll"><table class="stack"><thead><tr><th><label class="tick"><input type="checkbox" id="all" aria-label="Select all tests"></label></th><th>Date</th><th>Test</th><th>Eye</th><th>Lower-left</th><th>Other three quarters</th><th>False taps</th><th>Details</th></tr></thead><tbody id="hbody"></tbody></table></div>
   <p style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button id="export" class="go" style="font-size:17px;padding:10px 22px" disabled>Export PDF</button><button id="csv">Export spreadsheet</button><button id="bsave">Download backup</button><button id="bload">Restore backup</button><input type="file" id="bfile" accept=".json,application/json" hidden><button id="clear" style="font-size:14px;min-height:40px">Clear history</button></p>
-  <p id="bmsg" style="color:var(--mute);margin:8px 0 0;font-size:15px">The spreadsheet and backup include the training page too. Back up weekly.</p>
+  <p id="bmsg" style="color:var(--mute);margin:8px 0 0;font-size:15px">The spreadsheet and backup include the training page too. <a href="training/#all">All sessions from both pages</a> are listed on the training page.</p>
 </section>
 
 <style>
@@ -236,7 +236,7 @@ th{color:var(--mute);font-weight:700}
   </div>
 </footer>
 
-<script src="data.js?v=22e3cca6"></script>
+<script src="data.js?v=d06c4196"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -584,7 +584,7 @@ $('copy').addEventListener('click', async () => {
 /* ---------- history ---------- */
 const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function loadHist(){ try{ return JSON.parse(localStorage.getItem(HKEY) || '[]'); }catch(e){ return []; } }
-function addHistory(en){ const h = loadHist(); h.unshift(en); try{ localStorage.setItem(HKEY, JSON.stringify(h.slice(0,1500))); }catch(e){} drawHist(h); }
+function addHistory(en){ const h = loadHist(); h.unshift(en); try{ localStorage.setItem(HKEY, JSON.stringify(h.slice(0,1500))); }catch(e){} drawHist(h); window.VisionSync?.changed(); }
 function drawHist(h = loadHist()){
   const cell = (label, html, cls='') => `<td data-l="${label}"${cls ? ` class="${cls}"` : ''}>${html}</td>`;
   $('hbody').innerHTML = h.length ? h.map((x,i) => '<tr>'
@@ -596,8 +596,8 @@ function drawHist(h = loadHist()){
   $('all').checked = false; picks();
 }
 $('clear').addEventListener('click', () => {
-  if ($('clear').dataset.sure){ try{ localStorage.removeItem(HKEY); }catch(e){} drawHist([]); $('clear').textContent = 'Clear history'; delete $('clear').dataset.sure; }
-  else { $('clear').dataset.sure = 1; $('clear').textContent = 'Tap again to erase all history'; setTimeout(() => { $('clear').textContent = 'Clear history'; delete $('clear').dataset.sure; }, 3000); }
+  if ($('clear').dataset.sure){ try{ localStorage.removeItem(HKEY); }catch(e){} drawHist([]); window.VisionSync?.cleared(); $('clear').textContent = 'Clear history'; delete $('clear').dataset.sure; }
+  else { $('clear').dataset.sure = 1; $('clear').textContent = `Tap again to erase all history${window.VisionSync?.signedIn?.() ? ', on every computer' : ''}`; setTimeout(() => { $('clear').textContent = 'Clear history'; delete $('clear').dataset.sure; }, 3000); }
 });
 /* ---------- "Push the edge" exercise ----------
    Eyes stay on the cross. A patch of drifting dots shows for 0.3 s in the lower-left; he names its colour, then its direction.
@@ -716,7 +716,8 @@ function edgeStop(){
   const cmp = e.done.filter(t => t.cmp), ok = a => a.filter(t => t.ok).length, chk = ok(ck);
   const x = {ts:+e.started, w:e.g.w, h:e.g.h, pace:e.pace, moved:e.moved, chk, chkN:ck.length, counted:tr.length === 24 && chk >= 3,
     col:tr.filter(t => t.colOK).length, dir:tr.filter(t => t.dirOK).length, cmpOk:ok(cmp), cmpN:cmp.length, step:e.g.step,
-    spots:SPOT.map((s,k) => { const a = tr.filter(t => t.k === k), b = cmp.filter(t => t.k === k), p = e.plan.spots[k]; return {r:p.r, r0:p.r0, ok:ok(a), n:a.length, cOk:ok(b), cN:b.length}; })};
+    spots:SPOT.map((s,k) => { const a = tr.filter(t => t.k === k), b = cmp.filter(t => t.k === k), p = e.plan.spots[k]; return {r:p.r, r0:p.r0, ok:ok(a), n:a.length, cOk:ok(b), cN:b.length}; }),
+    log:e.done.map(t => t.check ? {number:t.check, ok:!!t.ok} : {k:t.k, c:t.c, d:t.d, colOK:!!t.colOK, dirOK:!!t.dirOK, ...(t.cmp ? {cmp:true} : {})})};
   const n = tr.length, k = ok(tr);
   addHistory({d:e.started.toLocaleString([], {dateStyle:'medium', timeStyle:'short'}), m:'edge', e:e.eye, ll:`${k} of ${n} (${pct(k,n)}%)`, ot:cmp.length ? `${ok(cmp)} of ${cmp.length} (${pct(ok(cmp),cmp.length)}%)` : 'not reached', fp:'—', x});
   renderEdge({mode:'edge', eye:e.eye, started:e.started, ...x}, true);
@@ -1065,10 +1066,14 @@ $('hbody').addEventListener('click', e => {
 drawHist();
 paint();
 VisionData.wire({csv:'csv', save:'bsave', load:'bload', file:'bfile', msg:'bmsg'});
+addEventListener('vision-synced', () => drawHist()); /* something arrived from another computer */
+VisionData.stayCurrent(() => test.classList.contains('on') || $('results').style.display === 'block');
 
 window.claude?.hot?.snapshot?.(() => ({S}));
 window.claude?.hot?.ready?.(d => { if (d && d.S){ Object.assign(S, d.S); paint(); } });
 }
 </script>
+<script src="supabase.umd.js?v=2.121.0"></script>
+<script src="sync.js?v=a27c4f9a"></script>
 </body>
 </html>
