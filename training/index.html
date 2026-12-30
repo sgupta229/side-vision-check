@@ -33,9 +33,10 @@ button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var
 #ans{position:absolute;left:50%;bottom:7vh;transform:translateX(-50%);display:none;gap:14px;text-align:center}#ans button{min-width:120px;min-height:74px;font-size:26px;font-weight:700;background:#e6e6e6;color:#111;border-color:#444}
 #msg button{background:#e6e6e6;color:#111;border-color:#444;font-weight:700}#card{margin:18px auto 14px;border:3px solid #111;border-radius:12px}#cardsize{width:min(80vw,420px);height:32px;margin-bottom:14px;accent-color:#111}
 .bar{position:absolute;top:10px;right:10px;display:flex;gap:8px;z-index:2}.bar button{background:#6d6d6d;color:#fff;border-color:#555;font-size:14px}
-#pg{position:absolute;left:12px;top:12px;font-size:14px;color:#2b2b2b}
+#pg{position:absolute;left:12px;top:12px;width:min(280px,calc(100vw - 270px));font-size:16px;line-height:1.35;color:#2b2b2b}#pg .track{height:8px;margin:0 0 6px;background:#707070}#pg .track i{background:#3f3f3f}
 @media(min-width:900px){.bar{top:auto;bottom:10px}#pg{top:auto;bottom:12px}} /* nothing near the red spot but gray */
 details{border-top:1px solid var(--line);padding:4px 0}details:first-of-type{margin-top:34px}summary{cursor:pointer;font-size:20px;font-weight:700;padding:12px 0}
+#prog details{margin-top:18px;padding:0}#prog summary{font-size:17px;padding:10px 0}.map{width:100%;min-width:480px;display:block;margin:4px 0 8px}
 @media print{body{background:#fff;color:#000}.noprint,#test{display:none!important}.card{border-color:#999;break-inside:avoid}}
 </style>
 </head>
@@ -171,7 +172,7 @@ function threshold(lv){
 }
 const spots = () => db.spots && db.spots.sv === SV ? db.spots : null;
 const at = () => spots().found.length > 1 && db.alt === dayKey(Date.now()) ? 1-db.spot : db.spot, spot = () => spots() && spots().found[at()]; /* db.spot is his main spot. db.alt is the day he went on to the second one: the next day starts at the main spot again */
-const draft = () => db.draft && db.draft.sv === SV && db.draft.task === db.task && Date.now()-db.draft.ts < 7*864e5 ? db.draft : null; /* a search that was stopped part-way */
+const draft = () => db.draft && db.draft.sv === SV && db.draft.task === db.task && Date.now()-db.draft.ts < 30*864e5 ? db.draft : null; /* a search that was stopped part-way */
 const same = (h, s) => s && h.x === s.x && h.y === s.y;
 function days(task, f = () => true){
   const m = new Map();
@@ -201,9 +202,38 @@ function maybeMove(){
   }
 }
 
+/* ---------- how far along the search is ---------- */
+const ROW = 145; /* counted tries one row usually takes: the middle 80% take 95 to 190 */
+/* roughly how many one row still needs, worked out by replaying search() 20,000 times. Good to about 30 either way */
+function left(r){
+  if (r.end) return 0; if (r.scan) return r.n < 10 ? ROW-7-2*(r.x-4)-r.n : 130-2.2*r.n;
+  const s = Math.min(1, Math.max(0, ((r.ok+3.3)/(r.n+5)-.5)/.25)); return (1-s)*(20-r.n+r.ok)/.48+s*(95-.9*r.n);
+}
+const leftAll = rows => rows.reduce((a,r) => a+left(r), 0);
+const toGo = rows => { const n = 25*Math.round(leftAll(rows)/25); return n > 25 ? `about ${n} to go` : 'nearly there'; };
+const share = (rows, done) => { const l = leftAll(rows); return Math.min(.98, Math.max(.02, done === null || done === undefined ? 1-l/(ROW*rows.length) : done/(done+l))); };
+/* searches begun before places were written down one by one: what the row itself still tells */
+const known = r => { const a = [], g = r.end === 'found' ? r.x : r.hi; if (r.lo != null){ for (let x = 4; x < r.lo; x += 3) a.push({x, r:'seen'}); a.push({x:r.lo, r:'seen'}); } if (g != null) a.push({x:g, r:'guess'}); return a; };
+const places = r => { const m = {}; for (const p of r.log || known(r)) m[p.x] = p; if (!r.end && r.n) m[r.x] = {x:r.x, n:r.n, ok:r.ok, r:'now'}; return Object.values(m).sort((a,b) => a.x-b.x); };
+/* the search as a picture of his lower-left view: the red spot on the right, each place tested, and how often he was right there */
+function searchMap(q){
+  const all = q.rows.map(places), D = Math.max(14, ...all.flat().map(p => p.x+2)), W = 640, X = d => W-46-d*(W-66)/D, u = (W-66)/D, rad = Math.min(17, u*.47), Y = i => 62+i*62, H = Y(q.rows.length-1)+52;
+  let g = `<circle cx="${X(0)}" cy="16" r="6" fill="#c40000"/><text x="${X(0)-14}" y="21" text-anchor="end" font-size="13" fill="currentColor">red spot he looks at</text>`;
+  for (let d = 5; d < D; d += 5) g += `<line x1="${X(d)}" x2="${X(d)}" y1="36" y2="${H-22}" stroke="var(--line)"/><text x="${X(d)}" y="${H-6}" text-anchor="middle" font-size="13" fill="currentColor">${d}° left</text>`;
+  q.rows.forEach((r,i) => {
+    g += `<line x1="${X(D)}" x2="${X(1)}" y1="${Y(i)}" y2="${Y(i)}" stroke="var(--line)" stroke-width="2"/><text x="${W}" y="${Y(i)+4}" text-anchor="end" font-size="13" fill="currentColor">${r.y}° ↓</text>`;
+    for (const p of all[i]){ const seen = p.r === 'seen', gs = p.r === 'guess' || p.r === 'unsure' && p.ok <= .6*p.n; g += `<circle cx="${X(p.x)}" cy="${Y(i)}" r="${rad}" fill="${seen ? '#2fb36d' : gs ? '#8b919b' : 'var(--card)'}" stroke="${seen ? '#2fb36d' : gs ? '#8b919b' : 'currentColor'}" stroke-width="1.5"${p.r === 'now' ? ' stroke-dasharray="4 3"' : ''}/>`+(p.n ? `<text x="${X(p.x)}" y="${Y(i)+rad*.27}" text-anchor="middle" font-size="${Math.min(12, rad*.78)}" font-weight="700" fill="${seen || gs ? '#0c1210' : 'currentColor'}">${Math.round(100*p.ok/p.n)}</text>` : ''); }
+  });
+  const say = r => { const seen = Math.max(0, ...places(r).filter(p => p.r === 'seen').map(p => p.x));
+    return r.end === 'found' ? `${seen ? `he can tell which way the dots go out to ${seen}° left, and is guessing at ${r.x}°.` : `he is ${r.x <= 4 ? 'already guessing close to the middle, at' : 'guessing at'} ${r.x}°.`} Training starts at ${r.x}°.` : r.end === 'edge' ? 'he can tell all the way to the edge of this screen.' : r.n || seen ? `${seen ? `he can tell which way the dots go out to ${seen}° left so far.` : 'nothing settled yet.'} Now testing ${r.x}°${r.n ? `: ${r.ok} of ${r.n} right` : ''}.` : 'not started.'; };
+  return `<h3>Finding his starting spot: ${q.part ? 'results so far' : 'results'}</h3><div class="scroll"><svg class="map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of the places tested in his lower-left view">${g}</svg></div>
+    <p class="mute">The numbers are percent right. Guessing gets about 50. Green: he can tell. Gray: he is guessing (60 or less). White: not settled yet.${all.flat().some(p => !p.n) ? ' No number: tested before the page kept them.' : ''}</p>
+    ${q.rows.map((r,i) => `<p style="margin:0 0 4px"><b>${i ? 'Lower' : 'Upper'} row:</b> ${say(r)}</p>`).join('')}`;
+}
+
 /* ---------- what's next ---------- */
 function step(){
-  if (!spots()) return {id:'map', label:draft() ? 'Carry on finding his starting spot' : 'Next: find his starting spot', why:(db.spots ? 'This needs doing once more, because the page now searches the way the study did: 1 degree at a time, 50 tries a place. Earlier results are kept. ' : 'It finds the place where his side vision drops to guessing. Training happens there. ')+'About 20 minutes. You can stop part-way and carry on later.'};
+  if (!spots()) return {id:'map', label:draft() ? 'Carry on finding his starting spot' : 'Next: find his starting spot', why:(db.spots ? 'This needs doing once more, because the page now searches the way the study did: 1 degree at a time, 50 tries a place. Earlier results are kept. ' : 'It finds the first place where he can\'t tell which way the dots go. Training happens there, so not seeing them is part of it. ')+(draft() ? 'It carries on from where he stopped. Stop again whenever he is tired.' : 'Usually about 300 tries, 20 minutes. Stop whenever he is tired: it carries on from there.')};
   if (!spot()) return {id:'map', label:'Find his starting spot again', why:'He never dropped to guessing on this screen, in either row. That means this training has nowhere to work: the study trained only places where people were guessing. That is good news about this part of his vision. Show this to his doctors.'};
   const ref = goodRef(), n = doneToday(), want = goal(), o = other();
   if (!ref) return {id:'good', label:'Next: check his good side', why:db.hist.some(h => h.kind === 'good' && h.sv === SV && h.task === db.task) ? 'This spot is new, so its target needs a check at the same place on his stronger side. 100 tries, about 5 minutes.' : '100 tries on his stronger side, about 5 minutes. It sets the score he is aiming for.'};
@@ -219,7 +249,10 @@ function draw(){
   document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === db.task));
   const s = step(), sp = spot(), n = doneToday(), want = goal(), nm = sp && spotName(sp);
   $('next').textContent = s.label; $('next').disabled = !!s.off; $('next').className = s.done ? '' : 'go'; $('why').textContent = note || s.why;
-  $('status').innerHTML = sp ? `<h3>${n >= want ? `Done for today${nm ? `: ${nm}` : ''}` : `Today's goal${nm ? `, ${nm}` : ''}: ${want} tries`}</h3><div class="track"><i style="width:${Math.min(100,100*n/want)}%"></i></div><div class="mute">${n} of ${want} done${sp.movedOn === dayKey(Date.now()) ? ' • The spot moved 1° further out today.' : ''}</div>` : '<h3>Day 1 setup</h3>';
+  const d = draft(), bar = f => `<div class="track"><i style="width:${Math.min(100, 100*f)}%"></i></div>`, first = !trainedDays().length;
+  $('status').innerHTML = !sp ? spots() ? '<h3>No starting spot found</h3>' : `<h3>Setup, step 1 of 2: finding his starting spot</h3>${bar(d ? share(d.rows, d.done) : 0)}<div class="mute">${d ? `${d.done ? `${d.done} tries done` : 'Part-way'}, ${toGo(d.rows)}. His results so far are under Progress.` : 'Not started'}</div>`
+    : s.id === 'good' ? `<h3>${first ? 'Setup, step 2 of 2: his good side' : 'First, his good side'}</h3><div class="mute">100 tries. ${first ? 'Then training starts' : 'Then today\'s training'}: ${want} tries.</div>`
+    : `<h3>${n >= want ? `Done for today${nm ? `: ${nm}` : ''}` : `Today's goal${nm ? `, ${nm}` : ''}: ${want} tries`}</h3>${bar(n/want)}<div class="mute">${n} of ${want} done${sp.movedOn === dayKey(Date.now()) ? ' • The spot moved 1° further out today.' : ''}</div>`;
   const now = new Date(), mon = new Date(now); mon.setDate(now.getDate()-(now.getDay()+6)%7); const td = trainedDays();
   let c = 0; $('week').innerHTML = [0,1,2,3,4,5,6].map(i => { const d = new Date(mon); d.setDate(mon.getDate()+i); const on = td.includes(dayKey(d)); c += on; return `<span class="${on ? 'on' : ''}">${'MTWTFSS'[i]}<br>${on ? '✓' : '·'}</span>`; }).join('');
   $('week').title = `${c} of 5 days this week`;
@@ -230,10 +263,15 @@ function draw(){
 function drawProgress(){
   const n1 = db.hist.filter(h => h.sv !== SV).length, list = (spots() ? spots().found : []).filter(s => days(db.task, h => h.y === s.y).length);
   const old = n1 ? `<p class="mute" style="margin:10px 0 0">${n1} earlier ${n1 === 1 ? 'block' : 'blocks'} used the first version of the exercise. The scores can't be compared, so they are in the spreadsheet but not here.</p>` : '';
-  if (!list.length){ $('prog').innerHTML = '<p class="mute" style="margin:0">Nothing yet. Each training day will show up here.</p>'+old; return; }
+  const q = draft() ? {...draft(), part:true} : spots() && spots().rows ? spots() : null, map = q ? searchMap(q) : '';
+  if (!list.length){
+    const good = (spots() ? spots().found : []).filter(s => goodRef(s)).map(s => `<p style="margin:10px 0 0">${goodLine(s)}</p>`).join('');
+    $('prog').innerHTML = (map ? map+good+'<p class="mute" style="margin:10px 0 0">Each training day will show up here too.</p>' : '<p class="mute" style="margin:0">Nothing yet. Each training day will show up here.</p>')+old; return;
+  }
   const chk = db.hist.filter(h => h.kind === 'train').slice(-5), ck = chk.reduce((a,h) => a+h.chk,0), cn = chk.reduce((a,h) => a+h.chkN,0);
-  $('prog').innerHTML = list.map(chart).join('<div style="height:26px"></div>')+`<p style="margin:12px 0 0">${trainedDays().length} training days so far. Numbers read on the red spot lately: ${ck} of ${cn}.${cn >= 6 && ck/cn < .8 ? ' <b>That is low. His eyes may be leaving the spot, so these scores may not mean much.</b>' : ''}</p>${old}`;
+  $('prog').innerHTML = list.map(chart).join('<div style="height:26px"></div>')+`<p style="margin:12px 0 0">${trainedDays().length} training days so far. Numbers read on the red spot lately: ${ck} of ${cn}.${cn >= 6 && ck/cn < .8 ? ' <b>That is low. His eyes may be leaving the spot, so these scores may not mean much.</b>' : ''}</p>${old}${map ? `<details${q.part ? ' open' : ''}><summary>How his starting spot was found</summary>${map}</details>` : ''}`;
 }
+const goodLine = s => { const ref = goodRef(s), nm = spotName(s); return ref ? `Good side${nm ? `, across from the ${nm}` : ''}: ${db.task === 'motion' ? `${ref.thr}° (in the studies, ${NORMAL})` : `${ref.pct}% right`}.${db.task === 'motion' && ref.thr < LOW ? ' <b>That is low for a good side. Check his glasses, the light and the distance, then check his good side again under Settings.</b>' : ''}` : ''; };
 function chart(s){
   const all = days(db.task, h => h.y === s.y), ref = goodRef(s), motion = db.task === 'motion', nm = spotName(s);
   const V = d => motion ? d.thr : d.pct, W = 640, H = 200, L = 44, lo = motion ? 0 : 40, hi = motion ? 360 : 100, X = i => L+14+(all.length > 1 ? i*(W-L-30)/(all.length-1) : 0), Y = v => H-26-(v-lo)*(H-44)/(hi-lo);
@@ -243,7 +281,7 @@ function chart(s){
   g += `<text x="${L+6}" y="${H-5}" font-size="13" fill="currentColor">${shortDay(all[0].k)}</text>${all.length > 1 ? `<text x="${W}" y="${H-5}" text-anchor="end" font-size="13" fill="currentColor">${shortDay(all[all.length-1].k)}</text>` : ''}`;
   return `<h3>${motion ? 'Motion' : 'Stripes'}${nm ? `, ${nm}` : ''}: ${motion ? 'how scattered the dots can be' : 'percent right'}</h3><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Progress by training day" style="width:100%">${g}</svg>
     <p class="mute">${motion ? 'Higher is better. 0° means he needs all the dots moving the same way, or is guessing.' : 'Guessing gets 50%.'} Dashed green line: the passing score. A dotted vertical line means the spot moved, so a dip there is normal.</p>
-    <p style="margin:0">Spot now: ${s.x}° left, ${s.y}° down${s.moves ? `, moved out ${s.moves}°` : ''}. ${ref ? `Good side: ${motion ? `${ref.thr}° (in the studies, ${NORMAL})` : `${ref.pct}% right`}.${motion && ref.thr < LOW ? ' <b>That is low for a good side. Check his glasses, the light and the distance, then check his good side again under Settings.</b>' : ''}` : ''}</p>
+    <p style="margin:0">Spot now: ${s.x}° left, ${s.y}° down${s.moves ? `, moved out ${s.moves}°` : ''}. ${goodLine(s)}</p>
     <div class="scroll" style="margin-top:12px"><table><tr><th>Day</th><th>Spot</th><th>Tries</th><th>Right</th>${motion ? '<th>Scatter limit</th>' : ''}</tr>${all.slice(-10).reverse().map(d => `<tr><td>${shortDay(d.k)}</td><td>${d.x}° left, ${d.y}° down</td><td>${d.n}</td><td>${d.pct}%</td>${motion ? `<td>${d.thr}°</td>` : ''}</tr>`).join('')}</table></div>`;
 }
 
@@ -303,10 +341,11 @@ function begin(kind){
   const last = kind === 'train' && db.hist.filter(h => h.kind === kind && h.sv === SV && h.task === db.task && same(h,s) && dayKey(h.ts) === today).pop();
   R = {kind, task:db.task, started:Date.now(), timers:[], raf:0, n:0, ok:0, lv:{}, chk:0, chkN:0, rep:0, right:0, miss:{}, redo:null, redoN:0, phase:'intro', side:kind === 'good' ? 1 : -1,
     range:last ? last.end : 0, total:kind === 'train' ? Math.max(20, doneToday() >= goal() ? BLOCK : Math.min(BLOCK, goal()-doneToday())) : kind === 'demo' ? 60 : kind === 'good' ? 100 : 0};
-  R.at = s ? {x:s.x, y:s.y} : null; if (kind === 'map') R.rows = draft() ? JSON.parse(JSON.stringify(draft().rows)) : [5,12].map(y => ({y, x:4, n:0, ok:0, scan:true, lo:null, hi:null, end:null}));
+  R.at = s ? {x:s.x, y:s.y} : null; if (kind === 'map') R.rows = draft() ? JSON.parse(JSON.stringify(draft().rows)) : [5,12].map(y => ({y, x:4, n:0, ok:0, scan:true, lo:null, hi:null, end:null, log:[]}));
+  if (kind === 'map'){ R.before = !draft() ? 0 : draft().done ?? null; R.rows.forEach(r => { r.log = r.log || known(r); }); }
   $('test').classList.add('on'); try{ $('test').requestFullscreen?.().catch(()=>{}); }catch(e){}
   $('ans').innerHTML = ''; layout();
-  R.intro = `${kind === 'good' ? '<b>This one is on his stronger side, for comparison.</b><br>' : ''}Both eyes open, glasses on, room dim, chin on the rest, eyes 16.5 inches from the screen, <b>red spot straight in front of him, at eye level</b>. Slide the screen to the ${kind === 'good' ? 'right' : 'left'} to line it up.<br><br>He looks only at the red spot until it disappears. ${HOW[db.task]}<br>If he isn't sure, he guesses. Sometimes the spot turns into a number: he reads it out.<br><br><b>Tap to begin</b>`;
+  R.intro = `${kind === 'map' ? `<b>Finding his starting spot: ${draft() ? toGo(R.rows) : 'usually about 300 tries'}.</b> Stop whenever he is tired. It carries on from there.<br><br>` : ''}${kind === 'good' ? '<b>This one is on his stronger side, for comparison.</b><br>' : ''}Both eyes open, glasses on, room dim, chin on the rest, eyes 16.5 inches from the screen, <b>red spot straight in front of him, at eye level</b>. Slide the screen to the ${kind === 'good' ? 'right' : 'left'} to line it up.<br><br>He looks only at the red spot until it disappears. ${HOW[db.task]}<br>If he isn't sure, he guesses. Sometimes the spot turns into a number: he reads it out (not counted).<br><br><b>Tap to begin</b>`;
   VisionData.screenInfo().sure && kind !== 'size' ? message(R.intro) : sizeCheck();
 }
 /* Every size on this page depends on knowing how big the screen is. When that is only a guess, check it once with a bank card (85.6 mm wide on every card) */
@@ -332,21 +371,26 @@ function place(){
 /* Looking for the first place he drops to guessing. Quick look: 3 degree jumps, 10 or 20 tries, to pass over what he clearly sees. Then the study's way: 1 degree
    steps, 50 tries a place, guessing = 60% right or less. A place ends early once its 50 tries can only come out one way, or at 10 of 10 or 17 of 20 right. lo = seen, hi = guessing */
 function search(r, ok){
-  r.n++; if (ok) r.ok++; const can = x => R.g.fits(x, r.y), go = x => { r.x = x; r.n = r.ok = 0; };
+  r.n++; if (ok) r.ok++; const can = x => R.g.fits(x, r.y), go = x => { r.x = x; r.n = r.ok = 0; }, log = v => r.log.push({x:r.x, n:r.n, ok:r.ok, r:v});
   if (r.scan){
-    if (r.n === 10 && r.ok >= 9 || r.n === 20 && r.ok >= 16){ r.lo = r.x; if (can(r.x+3)) return go(r.x+3); } else if (r.n < 20) return;
+    if (r.n === 10 && r.ok >= 9 || r.n === 20 && r.ok >= 16){ r.lo = r.x; log('seen'); if (can(r.x+3)) return go(r.x+3); } else if (r.n < 20) return; else log('unsure');
     r.scan = false; if (r.lo === null) return go(r.x); if (!can(r.lo+1)) r.end = 'edge'; else go(r.lo+1); return;
   }
-  if (r.ok > 30 || r.n === 10 && r.ok === 10 || r.n === 20 && r.ok >= 17){ r.lo = r.x; if (r.hi === r.x+1){ r.x = r.hi; r.end = 'found'; } else if (!can(r.x+1)) r.end = 'edge'; else go(r.x+1); }
-  else if (r.n-r.ok >= 20){ r.hi = r.x; if (r.lo === r.x-1 || r.x-1 < 3) r.end = 'found'; else go(r.x-1); }
+  if (r.ok > 30 || r.n === 10 && r.ok === 10 || r.n === 20 && r.ok >= 17){ r.lo = r.x; log('seen'); if (r.hi === r.x+1){ r.x = r.hi; r.end = 'found'; } else if (!can(r.x+1)) r.end = 'edge'; else go(r.x+1); }
+  else if (r.n-r.ok >= 20){ r.hi = r.x; log('guess'); if (r.lo === r.x-1 || r.x-1 < 3) r.end = 'found'; else go(r.x-1); }
+}
+/* the count in the corner. Repeats and number checks aren't counted, so a repeat says so */
+function counter(){
+  const map = R.kind === 'map', known = map && R.before !== null, day = R.kind === 'train' ? doneToday(R.at) : 0, f = map ? share(R.rows, known ? R.before+R.n : null) : R.n/R.total;
+  return `<div class="track"><i style="width:${100*f}%"></i></div>${map ? `${known ? `${R.before+R.n} done` : `${R.n} done this time`}, ${toGo(R.rows)}` : `Try ${R.n+1} of ${R.total}`}${day || goal() > R.total && R.kind === 'train' ? `<br>Today: ${day+R.n} of ${Math.max(goal(), day+R.total)}` : ''}${R.redo ? '<br><b>Same one again until he gets it. Not counted.</b>' : ''}`;
 }
 function trial(){
   if (R.kind !== 'map' && R.n >= R.total) return end();
   layout(); const p = place(); if (!p) return end();
   if (!R.g.fits(p.x,p.y)) return message('<b>The patch doesn\'t fit in this window.</b><br>Make the window full screen, or move to a bigger screen.<br><br><b>Then tap to go on</b>');
-  if (R.n && R.n % REST === 0 && R.rested !== R.n){ R.rested = R.n; return message(`Rest. Look around the room and blink.<br>${R.kind === 'map' ? 'Going well.' : `${R.n} of ${R.total} done.`}<br><br><b>Tap to go on</b>`); }
-  $('pg').textContent = R.kind === 'map' ? `${R.n} tries` : `${R.n+1} / ${R.total}`;
   if (R.redo && (R.redo.x !== p.x || R.redo.y !== p.y)) R.redo = null;
+  $('pg').innerHTML = counter();
+  if (R.n && R.n % REST === 0 && R.rested !== R.n){ R.rested = R.n; return message(`Rest. Look around the room and blink.<br>${R.kind === 'map' ? `${R.before === null ? '' : `${R.before+R.n} done, `}${toGo(R.rows)}. If he is tired, press Stop. It carries on from here.` : `${R.n} of ${R.total} done.`}<br><br><b>Tap to go on</b>`); }
   R.cur = R.redo ? {...p, ...R.redo, task:R.task} : !R.justNum && Math.random() < .06 && R.n > 2 ? {num:pickOne(['2','4','7'])} : {...p, a:pickOne([-1,1]), task:R.task}; R.justNum = !!R.cur.num;
   R.phase = 'wait'; $('ans').style.display = 'none'; $('fix').style.display = 'block'; const t = R.cur; later(() => show(t), 1400); /* 0.4 s to find the spot again, then the lab's full second on it */
 }
@@ -391,10 +435,10 @@ function eyesMoved(){
 function end(){
   if (!R) return; clear(); const r = R; R = null; load(); $('test').classList.remove('on'); $('msg').style.display = 'none';
   try{ if (document.fullscreenElement) document.exitFullscreen(); }catch(e){}
-  if (r.kind === 'map'){ if (r.rows.every(x => x.end)){ delete db.draft; delete db.alt; db.spots = {sv:SV, ts:r.started, found:r.rows.filter(x => x.end === 'found').map(x => ({x:x.x, y:x.y})).sort((a,b) => Math.hypot(a.x,a.y)-Math.hypot(b.x,b.y)), rows:r.rows.map(x => ({y:x.y, x:x.x, end:x.end}))}; db.spot = 0; } else if (r.n) db.draft = {sv:SV, ts:r.started, task:r.task, rows:r.rows}; }
+  if (r.kind === 'map'){ if (r.rows.every(x => x.end)){ delete db.draft; delete db.alt; db.spots = {sv:SV, ts:r.started, found:r.rows.filter(x => x.end === 'found').map(x => ({x:x.x, y:x.y})).sort((a,b) => Math.hypot(a.x,a.y)-Math.hypot(b.x,b.y)), done:r.before === null ? null : r.before+r.n, rows:r.rows.map(x => ({y:x.y, x:x.x, end:x.end, log:x.log}))}; db.spot = 0; } else if (r.n) db.draft = {sv:SV, ts:r.started, task:r.task, done:r.before === null ? null : r.before+r.n, rows:r.rows}; }
   else if (r.kind !== 'demo' && r.n){ const s = r.at; db.hist.push({sv:SV, ts:r.started, kind:r.kind, task:r.task, x:s.x, y:s.y, n:r.n, ok:r.ok, lv:r.lv, thr:r.task === 'motion' ? threshold(r.lv) : null, end:r.range, chk:r.chk, chkN:r.chkN, rep:r.rep, redo:r.redoN, ...(r.fresh ? {fresh:true} : {})}); }
   if (r.kind === 'demo' && r.n) note = `Practice run: ${r.ok} of ${r.n} right. Not saved.${r.task === 'motion' && r.n >= 40 ? ` You could tell with the dots scattered up to ${threshold(r.lv)}°. In the studies, people's good side got ${NORMAL}.` : ''}`;
-  if (r.kind === 'map' && r.n && !r.rows.every(x => x.end)) note = 'Stopped part-way. It carries on from here next time.';
+  if (r.kind === 'map' && r.n && !r.rows.every(x => x.end)) note = 'Saved. It carries on from here next time. His results so far are under Progress.';
   if (r.kind !== 'demo' && r.kind !== 'size') store(); draw();
   $('today').scrollIntoView({block:'start'});
 }
