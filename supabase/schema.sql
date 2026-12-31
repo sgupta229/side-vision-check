@@ -16,7 +16,7 @@ create table public.sessions (
 );
 create index sessions_new on public.sessions (user_id, saved_at);
 
--- One row per login: where he is now (his spots, the chosen exercise, an unfinished search).
+-- One row per login: where things stand (the training spots, the chosen exercise, an unfinished search).
 create table public.state (
   user_id    uuid        primary key default auth.uid() references auth.users (id) on delete cascade,
   data       jsonb       not null check (jsonb_typeof(data) = 'object' and octet_length(data::text) < 100000),

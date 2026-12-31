@@ -44,18 +44,19 @@ details{border-top:1px solid var(--line);padding:4px 0}details:first-of-type{mar
 <main>
   <p class="mute noprint"><a href="../">← Side vision check (tests)</a></p>
   <h1>Side vision training plan</h1>
-  <div class="card noprint"><h3>What he does, once a day</h3><ol>
-    <li><b>Both eyes open</b>, he looks at a red spot and keeps looking until it disappears.</li>
-    <li>A beep sounds and small dots show for half a second, down and to his left. They drift left or right.</li>
-    <li>He says which way: left or right. If he isn't sure, he guesses.</li>
-    <li>You press the arrow key for his answer (or he does, without looking down). Repeat until the bar is full.</li></ol></div>
+  <p class="mute" style="margin:0 0 14px">For side vision lost in the lower left, for example after a stroke. It doesn't train other areas.</p>
+  <div class="card noprint"><h3>What you do, once a day</h3><ol>
+    <li><b>Both eyes open</b>, look at the red spot and keep looking until it disappears.</li>
+    <li>A beep sounds and small dots show for half a second, down and to your left. They drift left or right.</li>
+    <li>Decide which way they went: left or right. If you aren't sure, guess.</li>
+    <li>Press the arrow key for your answer without looking down, or say it and let a helper press. Repeat until the bar is full.</li></ol></div>
   <p class="mute"><b>Every time:</b> dim room, chin rest, sound on, and glasses that are sharp at 16.5 inches. <a href="#setup" id="setuplink">Full setup list</a>. The dots are sharpest on a MacBook's own screen or a 4K monitor. Not a TV. Home practice, not a proven treatment.</p>
 
   <section id="today" class="noprint">
     <h2>Today</h2>
     <div class="card">
       <div id="status"></div>
-      <div class="row" style="margin-top:12px"><button class="go" id="next">Next</button><button id="demo">Try it yourself (not saved)</button></div>
+      <div class="row" style="margin-top:12px"><button class="go" id="next">Next</button><button id="demo">Practice run (not saved)</button></div>
       <p class="mute" id="why" style="margin:10px 0 0"></p>
       <div class="week" id="week"></div>
       <p class="mute" id="scr" style="margin:12px 0 0"></p>
@@ -78,40 +79,40 @@ details{border-top:1px solid var(--line);padding:4px 0}details:first-of-type{mar
     <div class="scroll card"><table>
       <tr><th>When</th><th>On this page</th><th>In person</th></tr>
       <tr><td><b>Before day 1</b></td><td>–</td><td>Doctors' OK, formal field test, chin rest, glasses for 16.5 inches</td></tr>
-      <tr><td><b>Setup</b></td><td>Find his starting spot (about 10 min), then the good-side check (about 5 min). Spread over a few days if he tires</td><td>Someone sits beside him</td></tr>
+      <tr><td><b>Setup</b></td><td>Find your starting spot (about 10 min), then the good-side check (about 5 min). Spread over a few days if you get tired</td><td>Have someone sit beside you</td></tr>
       <tr><td><b>First 10 training days</b></td><td>Motion training: 100 tries a day, then 200 from the sixth day</td><td>Table search, 10 min, 3 days a week</td></tr>
-      <tr><td><b>After that, up to 6 months</b></td><td>Motion training: 300 tries a day (20–30 min), 5 days a week. Second spot if he has the energy: another 300. Good-side check every 2 weeks</td><td>Table search, 10 min, 3 days a week</td></tr>
-      <tr><td><b>About every 3 months</b></td><td>Print the progress page for his doctors</td><td>Formal field test. This is the only real proof of change</td></tr>
+      <tr><td><b>After that, up to 6 months</b></td><td>Motion training: 300 tries a day (20–30 min), 5 days a week. Second spot if you have the energy: another 300. Good-side check every 2 weeks</td><td>Table search, 10 min, 3 days a week</td></tr>
+      <tr><td><b>About every 3 months</b></td><td>Print the progress page for your doctors</td><td>Formal field test. This is the only real proof of change</td></tr>
     </table></div>
-    <p>The build-up over the first 10 days is ours, to protect him from fatigue. The studies went straight to 300. They did each 300 in one sitting, with short breaks only if needed, and a longer break before a second spot. If he is tired or upset, stop; a missed day is fine.</p>
-    <p><b>When to stop the plan:</b> headache, dizziness, or anything that looks like a seizure (stop and call his doctor). Sudden new vision loss, weakness, confusion or trouble speaking is an emergency: call 911.</p>
+    <p>The build-up over the first 10 days is ours, to protect you from fatigue. The studies went straight to 300. They did each 300 in one sitting, with short breaks only if needed, and a longer break before a second spot. If you are tired or upset, stop; a missed day is fine.</p>
+    <p><b>When to stop the plan:</b> headache, dizziness, or anything that looks like a seizure (stop and call your doctor). Sudden new vision loss, weakness, confusion or trouble speaking is an emergency: call 911.</p>
   </details>
 
   <details class="noprint"><summary>Settings: exercise and training spot</summary>
-    <div class="card"><h3>Motion (use this one)</h3><p>A patch of small black dots drifts left or right for half a second. He says which way. As he improves, the dots scatter more. It's the exercise used in the randomized trial.</p>
-      <h3>Stripes (the alternative)</h3><p>A striped patch appears for half a second. He says if the stripes run up and down or side to side. Switch to it if moving dots bother him. Don't mix the two in one sitting.</p>
+    <div class="card"><h3>Motion (use this one)</h3><p>A patch of small black dots drifts left or right for half a second. You say which way. As you improve, the dots scatter more. It's the exercise used in the randomized trial.</p>
+      <h3>Stripes (the alternative)</h3><p>A striped patch appears for half a second. You say if the stripes run up and down or side to side. Switch to it if moving dots bother you. Don't mix the two in one sitting.</p>
       <div class="row"><button data-t="motion">Motion</button><button data-t="stripes">Stripes</button></div></div>
-    <div class="card"><h3>Training spot</h3><p id="spottxt"></p><div class="row"><button id="swap">Use the other spot</button><button id="regood">Check his good side again</button><button id="remap">Find his starting spot again</button><button id="find2">Find a second spot (optional)</button></div>
+    <div class="card"><h3>Training spot</h3><p id="spottxt"></p><div class="row"><button id="swap">Use the other spot</button><button id="regood">Check your good side again</button><button id="remap">Find your starting spot again</button><button id="find2">Find a second spot (optional)</button></div>
       <p class="mute" style="margin:10px 0 0">One spot is enough to start. In the studies some people trained one spot at a time, others two a day. The page moves a spot 1 degree further out by itself after 5 full training days (300 tries) in a row at the study's passing score.</p></div>
   </details>
 
   <details class="noprint"><summary>Setup, what you need in person, and card games</summary>
     <div class="card hand" id="setup"><span class="tag">IN PERSON, NEEDED FOR THIS PLAN</span><ul>
       <li><b>Dim room.</b> One soft lamp, nothing shining on the screen. Light on the screen turns the black dots gray.</li>
-      <li><b>Glasses for this distance.</b> Sharp at 16.5 inches (42 cm) through the whole lens, so not progressives or bifocals. The dots are tiny, and blur hides them. The lab fitted lenses for exactly this distance, so ask his eye doctor for single-vision ones.</li>
-      <li><b>Chin rest.</b> Eyes 16.5 inches from the screen. The spot only stays in the right place if his head does. A tabletop chin rest with a forehead bar is best; the lab used both.</li>
+      <li><b>Glasses for this distance.</b> Sharp at 16.5 inches (42 cm) through the whole lens, so not progressives or bifocals. The dots are tiny, and blur hides them. The lab fitted lenses for exactly this distance, so ask your eye doctor for single-vision ones.</li>
+      <li><b>Chin rest.</b> Eyes 16.5 inches from the screen. The spot only stays in the right place if your head does. A tabletop chin rest with a forehead bar is best; the lab used both.</li>
       <li><b>Screen.</b> Turn off auto-brightness, Night Shift and True Tone. Keep it fairly dim, about a third of full brightness, and the same every day. If the page isn't sure how big the screen is, it asks you to hold a bank card against it.</li>
-      <li><b>A person watching his eyes.</b> The studies confirmed gains later with a lab eye tracker. At home, sit facing him and press X when his eyes leave the red spot, even just after he answers. Film one block on a phone each week and count the glances.</li>
+      <li><b>Someone watching your eyes.</b> The studies confirmed gains later with a lab eye tracker. At home, have someone sit facing you and press X when your eyes leave the red spot, even just after you answer. Film one block on a phone each week and count the glances.</li>
       <li><b>Formal visual field test</b> at an eye clinic, before and during. Ask for the two the study used, Humphrey 24-2 and 10-2, in each eye, and compare the lower-left quarter. Scores on this page can rise from practice or glancing.</li></ul></div>
     <div class="card hand"><span class="tag">IN PERSON, AT HOME WITH PROPS</span>
       <h3>Table search: 10 minutes, 3 days a week</h3>
-      <p>You need: a deck of cards, a handful of dice, a timer. He <b>should</b> move his eyes here.</p><ol>
-      <li>Spread 20 cards face up across a table, with more on his left and close to him. Name a target: "all the red sevens", "every heart".</li>
-      <li>He starts at the bottom-left corner and sweeps across, head still. Time it.</li>
-      <li>Do 5 rounds with new layouts. Then scatter 10 dice and have him find every 4.</li></ol>
+      <p>You need: a deck of cards, a handful of dice, a timer. You <b>should</b> move your eyes here.</p><ol>
+      <li>Spread 20 cards face up across a table, with more on your left and close to you. Pick a target: "all the red sevens", "every heart".</li>
+      <li>Start at the bottom-left corner and sweep across, head still. Time it.</li>
+      <li>Do 5 rounds with new layouts. Then scatter 10 dice and find every 4.</li></ol>
       <p class="mute" style="margin:10px 0 0">The three-patient report used timed card and dice searches but doesn't describe the steps, so these are ours. A larger trial of scanning practice found it no better than a sham exercise, though both groups improved.</p></div>
     <div class="card hand"><span class="tag">ONLY WITH A VISION THERAPIST</span>
-      <p>The same report also used Brock's string, Hart charts, eccentric circles and red-blue glasses, over ten one-hour sessions with a therapist and an optometrist. Those train the two eyes to work together. They need an exam first to know if he has that problem, so <b>we can't reproduce them here or safely guess them at home</b>. Ask his neuro-ophthalmologist for a referral if he sees double or loses his place reading.</p></div>
+      <p>The same report also used Brock's string, Hart charts, eccentric circles and red-blue glasses, over ten one-hour sessions with a therapist and an optometrist. Those train the two eyes to work together. They need an exam first to know if you have that problem, so <b>we can't reproduce them here or safely guess them at home</b>. Ask your neuro-ophthalmologist for a referral if you see double or lose your place reading.</p></div>
   </details>
 
   <details class="noprint"><summary>The research behind it</summary>
@@ -121,24 +122,24 @@ details{border-top:1px solid var(--line);padding:4px 0}details:first-of-type{mar
       <tr><td>Dots</td><td>Black on mid-gray, 0.06° wide, 2.6 per square degree (3 in later papers), 10° per second, each lasting a quarter second</td><td>Same, on any screen</td></tr>
       <tr><td>How the dots move</td><td>Every dot takes a new random direction, within the spread, on each frame of a 75 Hz screen</td><td>Same, 60 to 100 times a second. A dot that leaves one side comes back in on the other, so where the dots sit doesn't give the answer away (the papers don't say how they did this)</td></tr>
       <tr><td>Dot and screen color</td><td>Lab: dots 0.5 cd/m² on a 23 cd/m² background. Home: ordinary monitors set to mid-gray, not calibrated. (The 2009 group had paler dots)</td><td>Mid-gray, with the lab's ratio of dot to gray. <b>You set the brightness</b></td></tr>
-      <tr><td>Each try</td><td>1 second of steady looking at the spot, a tone as the patch appears, patch and spot vanish together, his answer, then a right or wrong tone</td><td>Same, plus 0.4 seconds to find the spot again</td></tr>
-      <tr><td>Always giving one answer</td><td>3 wrong in a row to the same direction: that try repeats, unscored, until he gets it right</td><td>Same</td></tr>
+      <tr><td>Each try</td><td>1 second of steady looking at the spot, a tone as the patch appears, patch and spot vanish together, the answer, then a right or wrong tone</td><td>Same, plus 0.4 seconds to find the spot again</td></tr>
+      <tr><td>Always giving one answer</td><td>3 wrong in a row to the same direction: that try repeats, unscored, until it is right</td><td>Same</td></tr>
       <tr><td>Stripes</td><td>1 stripe pair per degree, 95% contrast, up-down or side-to-side, fading in and out</td><td>Same, contrast kept at 95%</td></tr>
       <tr><td>Getting harder</td><td>Starts with all dots together. 3 right in a row: directions spread by 40° more. 1 wrong: 40° less</td><td>Same, starting over each day</td></tr>
-      <tr><td>Where</td><td>Out from the middle in 1° steps, 50 tries a place, until he drops to guessing (60% right or less)</td><td>Same rule, along a row 5° below the red spot. A quick look skips what he clearly sees, and a place ends early once the answer is clear. A row 12° below is used if he can tell all the way across the first, or for a second spot</td></tr>
-      <tr><td>Moving further out</td><td>1° after 5 sessions in a row at his good-side level</td><td>Same, counting only full 300-try days. Within one 40° step counts as good-side level</td></tr>
+      <tr><td>Where</td><td>Out from the middle in 1° steps, 50 tries a place, until the answers drop to guessing (60% right or less)</td><td>Same rule, along a row 5° below the red spot. A quick look skips what you clearly see, and a place ends early once the answer is clear. A row 12° below is used if you can tell all the way across the first, or for a second spot</td></tr>
+      <tr><td>Moving further out</td><td>1° after 5 sessions in a row at the good-side level</td><td>Same, counting only full 300-try days. Within one 40° step counts as good-side level</td></tr>
       <tr><td>Amount</td><td>300 tries per spot per day, 5+ days a week, for 3 to 14 months. One or two spots a day. More sessions and more spots went with more improvement</td><td>Same after a 10-day build-up (ours). The second spot is optional</td></tr>
       <tr><td>How long one spot took</td><td>20 to 100 sessions, 62 on average for motion</td><td>Expect weeks of guessing first</td></tr>
       <tr><td>Head and distance</td><td>Chin and forehead rest, 42 cm, at home too</td><td><b>You supply it</b></td></tr>
       <tr><td>Glasses and room</td><td>Lenses fitted for 42 cm, dim room</td><td><b>You supply them</b></td></tr>
       <tr><td>One eye or both</td><td>Only one patient, with a diseased eye, is described as having an eye patched</td><td>Both eyes open</td></tr>
       <tr><td>Eyes on the spot</td><td>Told to fixate at home, checked in the lab with an eye tracker</td><td><b>You watching</b>, plus a number that sometimes replaces the spot (our addition)</td></tr>
-      <tr><td>Who</td><td>Adults at least 6 months after a stroke in the brain's vision area. Left out: eye disease, neglect, other brain disease, drugs that act on the brain</td><td><b>Ask his doctors.</b> Don't stop any medicine for this</td></tr>
+      <tr><td>Who</td><td>Adults at least 6 months after a stroke in the brain's vision area. Left out: eye disease, neglect, other brain disease, drugs that act on the brain</td><td><b>Ask your doctors.</b> Don't stop any medicine for this</td></tr>
     </table></div>
     <p style="margin-top:14px"><b>Not from the study, added here:</b> the 10-day build-up, the numbers that sometimes replace the red spot, the bank-card check of the screen size, the extra 0.4 seconds, the quick look at the start of the search, repeating the good-side check every 2 weeks (the study measured it before training), and the table search with cards and dice (from a different report).</p>
     <p><b>Why both eyes?</b> A stroke in the brain's vision area takes away the same part of the view in each eye, so one patch in the lower left trains both. The study averaged the two eyes for the same reason.</p>
     <h3 style="margin-top:20px">Does it work?</h3>
-    <p>Unclear. In a small, non-randomized study, 17 people who trained improved more on clinic field tests than 5 who didn't (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5419988">Cavanaugh &amp; Huxlin, 2017</a>). In a 48-person randomized trial, six months of training on the weak side was not clearly better than the same training on the good side (<a href="https://pubmed.ncbi.nlm.nih.gov/33242498/">Cavanaugh et al., 2021</a>). Even an exact copy might not help him.</p>
+    <p>Unclear. In a small, non-randomized study, 17 people who trained improved more on clinic field tests than 5 who didn't (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5419988">Cavanaugh &amp; Huxlin, 2017</a>). In a 48-person randomized trial, six months of training on the weak side was not clearly better than the same training on the good side (<a href="https://pubmed.ncbi.nlm.nih.gov/33242498/">Cavanaugh et al., 2021</a>). Even an exact copy might not help you.</p>
     <p class="mute">The exercise is the one in <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5419988">Cavanaugh &amp; Huxlin, 2017</a>. That paper doesn't list its settings. It points to three earlier papers, and 12 of its 17 trained patients came from the first two: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2825043">Huxlin et al., 2009</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4145170">Das et al., 2014</a> and <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4585331">Cavanaugh et al., 2015</a>. Two later papers from the same lab fill the gaps: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5994362">Cavanaugh et al., 2019</a> and <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7296857">Saionz et al., 2020</a>. In-person work: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6452491/">Axelsson et al., 2019</a> and the scanning trial, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12446690/">SEARCH, 2025</a>.</p>
   </details>
 </main>
@@ -149,7 +150,7 @@ details{border-top:1px solid var(--line);padding:4px 0}details:first-of-type{mar
   <div id="msg"></div><div id="ans"></div>
 </section>
 
-<script src="../data.js?v=d06c4196"></script>
+<script src="../data.js?v=5bfa22a4"></script>
 <script>
 {
 const $ = id => document.getElementById(id), KEY = 'visiontraining-v1', D_MM = 420, RAD = 2.5, BLOCK = 100, REST = 50;
@@ -161,14 +162,14 @@ let kept = false; /* this browser can save. Then nothing saved means nothing her
 const load = () => { try{ const t = localStorage.getItem(KEY); if (t || kept) db = {v:1, task:'motion', spots:null, spot:0, hist:[], ...JSON.parse(t || '{}')}; if (t) kept = true; }catch(e){} };
 load();
 const store = () => { try{ localStorage.setItem(KEY, JSON.stringify(db)); kept = true; }catch(e){ $('filemsg').textContent = 'This browser is not saving results. Check that private browsing is off.'; } window.VisionSync?.changed(); };
-const chosen = () => { db.at = Date.now(); store(); }; /* after a choice or a finished search: this is now the newest version of where he is, on every computer */
+const chosen = () => { db.at = Date.now(); store(); }; /* after a choice or a finished search: this is now the newest version of where things stand, on every computer */
 const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dayKey = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 const shortDay = k => new Date(k+'T12:00').toLocaleDateString([], {month:'short', day:'numeric'});
 
 /* ---------- scoring ---------- */
 const chance = (x, a, b) => .5+.48*Math.exp(-Math.pow(x/a, b));
-/* widest spread of directions (0-360 degrees) at which he is still right 75% of the time, from a Weibull fit */
+/* widest spread of directions (0-360 degrees) at which the answers are still right 75% of the time, from a Weibull fit */
 function threshold(lv){
   const p = Object.entries(lv).map(([x,[k,n]]) => [+x,k,n]); if (!p.length) return 0;
   if (p.reduce((a,q) => a+q[1], 0) <= .6*p.reduce((a,q) => a+q[2], 0)) return 0; /* the lab scores 60% right or less as guessing */
@@ -178,17 +179,17 @@ function threshold(lv){
   return Math.round(Math.min(360, A*Math.pow(Math.log(.48/.25), 1/B)));
 }
 const spots = () => db.spots && db.spots.sv === SV ? db.spots : null;
-const at = () => spots().found.length > 1 && db.alt === dayKey(Date.now()) ? 1-db.spot : db.spot, spot = () => spots() && spots().found[at()]; /* db.spot is his main spot. db.alt is the day he went on to the second one: the next day starts at the main spot again */
-/* a search that was stopped part-way: for his starting spot, or (second) for the optional second spot */
+const at = () => spots().found.length > 1 && db.alt === dayKey(Date.now()) ? 1-db.spot : db.spot, spot = () => spots() && spots().found[at()]; /* db.spot is the main spot. db.alt is the day the second one was started: the next day starts at the main spot again */
+/* a search that was stopped part-way: for the starting spot, or (second) for the optional second spot */
 const saved = second => db.draft && db.draft.sv === SV && db.draft.task === db.task && !!db.draft.second === second && Date.now()-db.draft.ts < 30*864e5 ? db.draft : null, draft = () => saved(false), draft2 = () => saved(true);
-const room = () => !!spots() && !!spots().rows && spots().rows.length === 1 && !draft(); /* the other row hasn't been searched, so he could still get a second spot */
+const room = () => !!spots() && !!spots().rows && spots().rows.length === 1 && !draft(); /* the other row hasn't been searched, so there could still be a second spot */
 const same = (h, s) => s && h.x === s.x && h.y === s.y;
 function days(task, f = () => true){
   const m = new Map();
   for (const h of db.hist) if (h.kind === 'train' && h.sv === SV && h.task === task && f(h)){ const k = dayKey(h.ts), d = m.get(k) || {k, n:0, ok:0, lv:{}, x:h.x, y:h.y}; d.n += h.n; d.ok += h.ok; for (const l in h.lv){ d.lv[l] = d.lv[l] || [0,0]; d.lv[l][0] += h.lv[l][0]; d.lv[l][1] += h.lv[l][1]; } m.set(k,d); }
   return [...m.values()].sort((a,b) => a.k < b.k ? -1 : 1).map(d => ({...d, pct:Math.round(100*d.ok/d.n), thr:task === 'motion' ? threshold(d.lv) : null}));
 }
-/* his good side at the same place: the last 3 checks taken together, because one check of 100 tries can be 30 degrees off. Asking for a new check in Settings starts over */
+/* the good side at the same place: the last 3 checks taken together, because one check of 100 tries can be 30 degrees off. Asking for a new check in Settings starts over */
 const goodRef = (s = spot()) => {
   const all = db.hist.filter(h => h.kind === 'good' && h.sv === SV && h.task === db.task && h.n >= 60 && same(h,s)), g = all.slice(Math.max(0, all.map(h => !!h.fresh).lastIndexOf(true))).slice(-3); if (!g.length) return null;
   const lv = {}; let n = 0, ok = 0; for (const h of g){ n += h.n; ok += h.ok; for (const l in h.lv){ lv[l] = lv[l] || [0,0]; lv[l][0] += h.lv[l][0]; lv[l][1] += h.lv[l][1]; } }
@@ -226,42 +227,42 @@ const known = r => { const a = [], g = r.end === 'found' ? r.x : r.hi, lo = r.lo
 const places = r => { const m = {}; for (const p of r.log || known(r)) m[p.x] = p; if (!r.end && r.n) m[r.x] = {x:r.x, n:r.n, ok:r.ok, r:'now'}; return Object.values(m).sort((a,b) => a.x-b.x); };
 /* a row in words */
 const say = r => { const seen = Math.max(0, ...places(r).filter(p => p.r === 'seen').map(p => p.x));
-  return r.end === 'found' ? `${seen ? `he can tell which way the dots go out to ${seen}° left, and is guessing at ${r.x}°.` : `he is ${r.x <= 4 ? 'already guessing close to the middle, at' : 'guessing at'} ${r.x}°.`} Training starts at ${r.x}°.` : r.end === 'edge' ? 'he can tell all the way to the edge of this screen.' : r.n || seen ? `${seen ? `he can tell which way the dots go out to ${seen}° left so far.` : 'nothing settled yet.'} Now testing ${r.x}°${r.n ? `: ${r.ok} of ${r.n} right` : ''}.` : 'not started.'; };
+  return r.end === 'found' ? `${seen ? `you can tell which way the dots go out to ${seen}° left, and are guessing at ${r.x}°.` : `you are ${r.x <= 4 ? 'already guessing close to the middle, at' : 'guessing at'} ${r.x}°.`} Training starts at ${r.x}°.` : r.end === 'edge' ? 'you can tell all the way to the edge of this screen.' : r.n || seen ? `${seen ? `you can tell which way the dots go out to ${seen}° left so far.` : 'nothing settled yet.'} Now testing ${r.x}°${r.n ? `: ${r.ok} of ${r.n} right` : ''}.` : 'not started.'; };
 const cap = w => w[0].toUpperCase()+w.slice(1);
 /* what is kept once a row is finished */
 const rowDone = x => ({y:x.y, x:x.x, end:x.end, log:x.log || known(x)});
 function foundSpot(rows, ts, done){ delete db.draft; delete db.alt; db.spot = 0; db.spots = {sv:SV, ts, done, found:rows.filter(x => x.end === 'found').map(x => ({x:x.x, y:x.y})), rows:rows.map(rowDone)}; }
-/* One row is enough to start. A search saved while this page still went through two rows is finished if its first row is; a second row he had begun is kept for later */
+/* One row is enough to start. A search saved while this page still went through two rows is finished if its first row is; a second row already begun is kept for later */
 function settle(){
-  /* searches finished before each sitting was written down: list them once, so the history starts with how his spot was found */
+  /* searches finished before each sitting was written down: list them once, so the history starts with how the spot was found */
   if (spots() && (spots().rows || []).length && !db.hist.some(h => h.kind === 'map')){ db.hist.push({sv:SV, ts:db.spots.ts, kind:'map', task:'motion', n:db.spots.done || 0, ok:0, chk:0, chkN:0, rep:0, redo:0, rows:db.spots.rows}); db.hist.sort((a,b) => a.ts-b.ts); store(); }
   const q = draft(); if (!q || q.rows.length < 2 || q.rows[0].end === 'edge') return; const [a,b] = q.rows;
   if (!a.end) q.rows = [a]; else { foundSpot([a], q.ts, null); if (b.n || b.lo != null || !b.scan) db.draft = {...q, second:true, done:null, rows:[b]}; }
   store();
 }
-/* the search as a picture of his lower-left view: the red spot on the right, each place tested, and how often he was right there */
+/* the search as a picture of the lower-left view: the red spot on the right, each place tested, and how often the answers were right there */
 function searchMap(q){
   const all = q.rows.map(places), D = Math.max(14, ...all.flat().map(p => p.x+2)), W = 640, X = d => W-46-d*(W-66)/D, u = (W-66)/D, rad = Math.min(17, u*.47), Y = i => 62+i*62, H = Y(q.rows.length-1)+52;
-  let g = `<circle cx="${X(0)}" cy="16" r="6" fill="#c40000"/><text x="${X(0)-14}" y="21" text-anchor="end" font-size="13" fill="currentColor">red spot he looks at</text>`;
+  let g = `<circle cx="${X(0)}" cy="16" r="6" fill="#c40000"/><text x="${X(0)-14}" y="21" text-anchor="end" font-size="13" fill="currentColor">red spot you look at</text>`;
   for (let d = 5; d < D; d += 5) g += `<line x1="${X(d)}" x2="${X(d)}" y1="36" y2="${H-22}" stroke="var(--line)"/><text x="${X(d)}" y="${H-6}" text-anchor="middle" font-size="13" fill="currentColor">${d}° left</text>`;
   q.rows.forEach((r,i) => {
     g += `<line x1="${X(D)}" x2="${X(1)}" y1="${Y(i)}" y2="${Y(i)}" stroke="var(--line)" stroke-width="2"/><text x="${W}" y="${Y(i)+4}" text-anchor="end" font-size="13" fill="currentColor">${r.y}° ↓</text>`;
     for (const p of all[i]){ const seen = p.r === 'seen', gs = p.r === 'guess' || p.r === 'unsure' && p.ok <= .6*p.n; g += `<circle cx="${X(p.x)}" cy="${Y(i)}" r="${rad}" fill="${seen ? '#2fb36d' : gs ? '#8b919b' : 'var(--card)'}" stroke="${seen ? '#2fb36d' : gs ? '#8b919b' : 'currentColor'}" stroke-width="1.5"${p.r === 'now' ? ' stroke-dasharray="4 3"' : ''}/>`+(p.n ? `<text x="${X(p.x)}" y="${Y(i)+rad*.27}" text-anchor="middle" font-size="${Math.min(12, rad*.78)}" font-weight="700" fill="${seen || gs ? '#0c1210' : 'currentColor'}">${Math.round(100*p.ok/p.n)}</text>` : ''); }
   });
-  return `<h3>Finding his starting spot: ${q.part ? 'results so far' : 'results'}</h3><div class="scroll"><svg class="map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of the places tested in his lower-left view">${g}</svg></div>
-    <p class="mute">The numbers are percent right. Guessing gets about 50. Green: he can tell. Gray: he is guessing (60 or less). White: not settled yet.${all.flat().some(p => !p.n) ? ' No number: tested before the page kept them.' : ''}</p>
+  return `<h3>Finding your starting spot: ${q.part ? 'results so far' : 'results'}</h3><div class="scroll"><svg class="map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of the places tested in your lower-left view">${g}</svg></div>
+    <p class="mute">The numbers are percent right. Guessing gets about 50. Green: you can tell. Gray: you are guessing (60 or less). White: not settled yet.${all.flat().some(p => !p.n) ? ' No number: tested before the page kept them.' : ''}</p>
     ${q.rows.map((r,i) => { const w = say(r); return `<p style="margin:0 0 4px">${q.rows.length > 1 ? `<b>${i ? 'Lower' : 'Upper'} row:</b> ${w}${!q.part && !r.end ? ' This row is only for a second spot, which is optional.' : ''}` : cap(w)}</p>`; }).join('')}`;
 }
 
 /* ---------- what's next ---------- */
 function step(){
-  if (!spots()) return {id:'map', label:draft() ? 'Carry on finding his starting spot' : 'Next: find his starting spot', why:(db.spots ? 'This needs doing once more, because the page now searches the way the study did: 1 degree at a time, 50 tries a place. Earlier results are kept. ' : 'It finds the first place where he can\'t tell which way the dots go. Training happens there, so not seeing them is part of it. ')+(draft() ? 'It carries on from where he stopped. Stop again whenever he is tired.' : 'Usually about 150 tries, 10 minutes. Stop whenever he is tired: it carries on from there.')};
-  if (!spot()) return {id:'map', label:'Find his starting spot again', why:'He never dropped to guessing on this screen, in either row. That means this training has nowhere to work: the study trained only places where people were guessing. That is good news about this part of his vision. Show this to his doctors.'};
+  if (!spots()) return {id:'map', label:draft() ? 'Carry on finding your starting spot' : 'Next: find your starting spot', why:(db.spots ? 'This needs doing once more, because the page now searches the way the study did: 1 degree at a time, 50 tries a place. Earlier results are kept. ' : 'It finds the first place where you can\'t tell which way the dots go. Training happens there, so not seeing them is part of it. ')+(draft() ? 'It carries on from where you stopped. Stop again whenever you are tired.' : 'Usually about 150 tries, 10 minutes. Stop whenever you are tired: it carries on from there.')};
+  if (!spot()) return {id:'map', label:'Find your starting spot again', why:'You never dropped to guessing on this screen, in either row. That means this training has nowhere to work: the study trained only places where people were guessing. That is good news about this part of your vision. Show this to your doctors.'};
   const ref = goodRef(), n = doneToday(), want = goal(), o = other();
-  if (!ref) return {id:'good', label:'Next: check his good side', why:db.hist.some(h => h.kind === 'good' && h.sv === SV && h.task === db.task) ? 'This spot is new, so its target needs a check at the same place on his stronger side. 100 tries, about 5 minutes.' : '100 tries on his stronger side, about 5 minutes. It sets the score he is aiming for.'};
-  if (db.task === 'motion' && !ref.thr) return {id:'good', fresh:true, label:'Repeat the good-side check', why:'He was guessing on his stronger side, so something is off. Check that his glasses are sharp at 16.5 inches, the room is dim, and he knows what to look for. Then do it again.'};
-  if (Date.now()-ref.ts > 14*864e5 && !n) return {id:'good', label:'Next: check his good side', why:'It has been two weeks. 100 tries on his stronger side, about 5 minutes.'};
-  if (n < want) return {id:'train', label:n ? `Next block (${Math.min(BLOCK, want-n)} tries)` : 'Start today\'s training', why:n ? 'Carry on in the same sitting. A short break is fine if he needs one.' : `${db.task === 'motion' ? 'He says which way the dots drift: left or right.' : 'He says which way the stripes run.'} It will feel like guessing at first. That's expected.`};
+  if (!ref) return {id:'good', label:'Next: check your good side', why:db.hist.some(h => h.kind === 'good' && h.sv === SV && h.task === db.task) ? 'This spot is new, so its target needs a check at the same place on your stronger side. 100 tries, about 5 minutes.' : '100 tries on your stronger side, about 5 minutes. It sets the score you are aiming for.'};
+  if (db.task === 'motion' && !ref.thr) return {id:'good', fresh:true, label:'Repeat the good-side check', why:'You were guessing on your stronger side, so something is off. Check that your glasses are sharp at 16.5 inches, the room is dim, and you know what to look for. Then do it again.'};
+  if (Date.now()-ref.ts > 14*864e5 && !n) return {id:'good', label:'Next: check your good side', why:'It has been two weeks. 100 tries on your stronger side, about 5 minutes.'};
+  if (n < want) return {id:'train', label:n ? `Next block (${Math.min(BLOCK, want-n)} tries)` : 'Start today\'s training', why:n ? 'Carry on in the same sitting. A short break is fine if you need one.' : `${db.task === 'motion' ? 'Which way do the dots drift, left or right?' : 'Which way do the stripes run?'} It will feel like guessing at first. That's expected.`};
   if (o && doneToday(o) < want) return {id:'second', label:`Second spot: ${spotName(o)} (optional)`, why:'Done with this spot for today. Many people in the study trained two spots a day, and more training went with more improvement. Take a longer break first, or stop here.', done:true};
   if (room() && want === 300) return {id:'map2', label:`${draft2() ? 'Carry on finding' : 'Find'} a second spot (optional)`, why:'Done for today. Many people in the study trained two spots a day, and more training went with more improvement. Finding the second one takes about 150 tries, today or any other day. Or stop here.', done:true};
   return {id:'train', label:'Extra block (optional)', why:'Done for today. More is not needed.', done:true};
@@ -273,22 +274,22 @@ function draw(){
   const s = step(), sp = spot(), n = doneToday(), want = goal(), nm = sp && spotName(sp);
   $('next').textContent = s.label; $('next').disabled = !!s.off; $('next').className = s.done ? '' : 'go'; $('why').textContent = note || s.why;
   const d = draft(), row = sp && (spots().rows || []).find(r => r.y === sp.y), right = n ? days(db.task, h => same(h,sp)).filter(x => x.k === dayKey(Date.now()))[0].pct : 0, bar = f => `<div class="track"><i style="width:${Math.min(100, 100*f)}%"></i></div>`, first = !trainedDays().length;
-  $('status').innerHTML = !sp ? spots() ? '<h3>No starting spot found</h3>' : `<h3>Setup, step 1 of 2: finding his starting spot</h3>${bar(d ? share(d.rows, d.done) : 0)}<div class="mute">${d ? `${d.done ? `${d.done} tries done` : 'Part-way'}, ${toGo(d.rows)}. His results so far are under Progress.` : 'Not started'}</div>`
-    : s.id === 'good' ? `<h3>${first ? 'Setup, step 2 of 2: his good side' : 'First, his good side'}</h3><div class="mute">${first ? `Starting spot found: ${sp.x}° left, ${sp.y}° down. Next, 100 tries on his stronger side. Then training starts, at ${want} a day.` : `100 tries. Then today's training: ${want} tries.`}</div>`
+  $('status').innerHTML = !sp ? spots() ? '<h3>No starting spot found</h3>' : `<h3>Setup, step 1 of 2: finding your starting spot</h3>${bar(d ? share(d.rows, d.done) : 0)}<div class="mute">${d ? `${d.done ? `${d.done} tries done` : 'Part-way'}, ${toGo(d.rows)}. Your results so far are under Progress.` : 'Not started'}</div>`
+    : s.id === 'good' ? `<h3>${first ? 'Setup, step 2 of 2: your good side' : 'First, your good side'}</h3><div class="mute">${first ? `Starting spot found: ${sp.x}° left, ${sp.y}° down. Next, 100 tries on your stronger side. Then training starts, at ${want} a day.` : `100 tries. Then today's training: ${want} tries.`}</div>`
     : `${first && !n && row ? `<h3>Setup is done</h3><p style="margin:0 0 16px">${cap(say(row))} ${goodLine(sp)}</p>` : ''}<h3>${n >= want ? `Done for today${nm ? `: ${nm}` : ''}` : `Today's goal${nm ? `, ${nm}` : ''}: ${want} tries`}</h3>${bar(n/want)}<div class="mute">${n} of ${want} done${n ? `. ${right}% right today (guessing gets about 50)` : ''}${sp.movedOn === dayKey(Date.now()) ? ' • The spot moved 1° further out today.' : ''}</div>`;
   const now = new Date(), mon = new Date(now); mon.setDate(now.getDate()-(now.getDay()+6)%7); const td = trainedDays();
   let c = 0; $('week').innerHTML = [0,1,2,3,4,5,6].map(i => { const d = new Date(mon); d.setDate(mon.getDate()+i); const on = td.includes(dayKey(d)); c += on; return `<span class="${on ? 'on' : ''}">${'MTWTFSS'[i]}<br>${on ? '✓' : '·'}</span>`; }).join('');
   $('week').title = `${c} of 5 days this week`;
   $('spottxt').innerHTML = sp ? `${nm ? `Now on the ${nm}: ` : ''}<b>${sp.x}° to the left and ${sp.y}° down</b> from the red spot.${sp.moves ? ` It has moved out ${sp.moves}° since the start.` : ''}${sp.edge ? ' It has reached the edge of this screen.' : ''}` : 'Not found yet.';
-  $('swap').style.display = spots() && spots().found.length > 1 ? '' : 'none'; $('regood').disabled = !sp; $('remap').disabled = !spots(); $('remap').textContent = draft() ? 'Carry on finding his new spot' : 'Find his starting spot again';
+  $('swap').style.display = spots() && spots().found.length > 1 ? '' : 'none'; $('regood').disabled = !sp; $('remap').disabled = !spots(); $('remap').textContent = draft() ? 'Carry on finding your new spot' : 'Find your starting spot again';
   $('find2').style.display = room() ? '' : 'none'; $('find2').textContent = `${draft2() ? 'Carry on finding' : 'Find'} a second spot (optional)`;
   drawProgress(); drawAll();
 }
-/* every session from both pages and all his computers */
+/* every session from both pages and all computers */
 let whole = false;
 function drawAll(){
   const l = VisionData.sessions(), part = whole ? l : l.slice(0,8);
-  $('all').innerHTML = l.length ? `<div class="scroll"><table><tr><th>When</th><th>What he did</th><th>Result</th><th>Tries</th><th>Computer</th></tr>${part.map(s => `<tr><td>${s.t ? esc(new Date(s.t).toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'})) : ''}</td><td>${esc(s.what)}</td><td>${esc(s.result)}</td><td>${s.tries || '–'}</td><td>${esc(s.pc || '–')}</td></tr>`).join('')}</table></div>${l.length > part.length ? `<button id="more" style="margin-top:12px">Show all ${l.length}</button>` : ''}` : '<p class="mute" style="margin:0">Nothing yet. Every session from both pages shows up here.</p>';
+  $('all').innerHTML = l.length ? `<div class="scroll"><table><tr><th>When</th><th>Activity</th><th>Result</th><th>Tries</th><th>Computer</th></tr>${part.map(s => `<tr><td>${s.t ? esc(new Date(s.t).toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'})) : ''}</td><td>${esc(s.what)}</td><td>${esc(s.result)}</td><td>${s.tries || '–'}</td><td>${esc(s.pc || '–')}</td></tr>`).join('')}</table></div>${l.length > part.length ? `<button id="more" style="margin-top:12px">Show all ${l.length}</button>` : ''}` : '<p class="mute" style="margin:0">Nothing yet. Every session from both pages shows up here.</p>';
 }
 function drawProgress(){
   const n1 = db.hist.filter(h => h.sv !== SV).length, list = (spots() ? spots().found : []).filter(s => days(db.task, h => h.y === s.y).length);
@@ -299,9 +300,9 @@ function drawProgress(){
     $('prog').innerHTML = (map ? map+good+'<p class="mute" style="margin:10px 0 0">Each training day will show up here too.</p>' : '<p class="mute" style="margin:0">Nothing yet. Each training day will show up here.</p>')+old; return;
   }
   const chk = db.hist.filter(h => h.kind === 'train').slice(-5), ck = chk.reduce((a,h) => a+h.chk,0), cn = chk.reduce((a,h) => a+h.chkN,0);
-  $('prog').innerHTML = list.map(chart).join('<div style="height:26px"></div>')+`<p style="margin:12px 0 0">${trainedDays().length} training day${trainedDays().length === 1 ? '' : 's'} so far. Numbers read on the red spot lately: ${ck} of ${cn}.${cn >= 6 && ck/cn < .8 ? ' <b>That is low. His eyes may be leaving the spot, so these scores may not mean much.</b>' : ''}</p>${old}${map ? `<details${q.part ? ' open' : ''}><summary>How his starting spot was found</summary>${map}</details>` : ''}`;
+  $('prog').innerHTML = list.map(chart).join('<div style="height:26px"></div>')+`<p style="margin:12px 0 0">${trainedDays().length} training day${trainedDays().length === 1 ? '' : 's'} so far. Numbers read on the red spot lately: ${ck} of ${cn}.${cn >= 6 && ck/cn < .8 ? ' <b>That is low. Your eyes may be leaving the spot, so these scores may not mean much.</b>' : ''}</p>${old}${map ? `<details${q.part ? ' open' : ''}><summary>How your starting spot was found</summary>${map}</details>` : ''}`;
 }
-const goodLine = s => { const ref = goodRef(s), nm = spotName(s); return ref ? `On his good side${nm ? `, across from the ${nm}` : ''}, ${db.task === 'motion' ? `he can tell with the dots scattered up to ${ref.thr}°. In the studies, good sides got ${NORMAL}` : `he gets ${ref.pct}% right`}.${db.task === 'motion' && ref.thr < LOW ? ' <b>That is low for a good side. Check his glasses, the light and the distance, then check his good side again under Settings.</b>' : ''}` : ''; };
+const goodLine = s => { const ref = goodRef(s), nm = spotName(s); return ref ? `On your good side${nm ? `, across from the ${nm}` : ''}, ${db.task === 'motion' ? `you can tell with the dots scattered up to ${ref.thr}°. In the studies, good sides got ${NORMAL}` : `you get ${ref.pct}% right`}.${db.task === 'motion' && ref.thr < LOW ? ' <b>That is low for a good side. Check your glasses, the light and the distance, then check your good side again under Settings.</b>' : ''}` : ''; };
 function chart(s){
   const all = days(db.task, h => h.y === s.y), ref = goodRef(s), motion = db.task === 'motion', nm = spotName(s);
   const V = d => motion ? d.thr : d.pct, W = 640, H = 200, L = 44, lo = motion ? 0 : 40, hi = motion ? 360 : 100, X = i => L+14+(all.length > 1 ? i*(W-L-30)/(all.length-1) : 0), Y = v => H-26-(v-lo)*(H-44)/(hi-lo);
@@ -310,7 +311,7 @@ function chart(s){
   g += `<polyline points="${all.map((d,i) => X(i)+','+Y(Math.max(lo,V(d)))).join(' ')}" fill="none" stroke="#c79a00" stroke-width="3"/>`+all.map((d,i) => `<circle cx="${X(i)}" cy="${Y(Math.max(lo,V(d)))}" r="4.5" fill="#c79a00"/>`+(i && all[i-1].x !== d.x ? `<path d="M${X(i)} ${Y(hi)}V${Y(lo)}" stroke="currentColor" stroke-dasharray="2 4"/>` : '')).join('');
   g += `<text x="${L+6}" y="${H-5}" font-size="13" fill="currentColor">${shortDay(all[0].k)}</text>${all.length > 1 ? `<text x="${W}" y="${H-5}" text-anchor="end" font-size="13" fill="currentColor">${shortDay(all[all.length-1].k)}</text>` : ''}`;
   return `<h3>${motion ? 'Motion' : 'Stripes'}${nm ? `, ${nm}` : ''}: ${motion ? 'how scattered the dots can be' : 'percent right'}</h3><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Progress by training day" style="width:100%">${g}</svg>
-    <p class="mute">${motion ? 'Higher is better. 0° means he needs all the dots moving the same way, or is guessing.' : 'Guessing gets 50%.'} Dashed green line: the passing score. A dotted vertical line means the spot moved, so a dip there is normal.</p>
+    <p class="mute">${motion ? 'Higher is better. 0° means you need all the dots moving the same way, or are guessing.' : 'Guessing gets 50%.'} Dashed green line: the passing score. A dotted vertical line means the spot moved, so a dip there is normal.</p>
     <p style="margin:0">Spot now: ${s.x}° left, ${s.y}° down${s.moves ? `, moved out ${s.moves}°` : ''}. ${goodLine(s)}</p>
     <div class="scroll" style="margin-top:12px"><table><tr><th>Day</th><th>Spot</th><th>Tries</th><th>Right</th>${motion ? '<th>Scatter limit</th>' : ''}</tr>${all.slice(-10).reverse().map(d => `<tr><td>${shortDay(d.k)}</td><td>${d.x}° left, ${d.y}° down</td><td>${d.n}</td><td>${d.pct}%</td>${motion ? `<td>${d.thr}°</td>` : ''}</tr>`).join('')}</table></div>`;
 }
@@ -375,7 +376,7 @@ function begin(kind){
   if (kind === 'map'){ R.rows = q ? JSON.parse(JSON.stringify(q.rows)) : []; R.before = !q ? 0 : q.done ?? null; R.rows.forEach(r => { r.log = r.log || known(r); }); }
   $('test').classList.add('on'); try{ $('test').requestFullscreen?.().catch(()=>{}); }catch(e){}
   $('ans').innerHTML = ''; layout();
-  R.intro = `${kind === 'map' ? `<b>Finding ${second ? 'a second spot' : 'his starting spot'}: ${q ? toGo(R.rows) : 'usually about 150 tries'}.</b> Stop whenever he is tired. It carries on from there.<br><br>` : ''}${kind === 'good' ? '<b>This one is on his stronger side, for comparison.</b><br>' : ''}Both eyes open, glasses on, room dim, chin on the rest, eyes 16.5 inches from the screen, <b>red spot straight in front of him, at eye level</b>. Slide the screen to the ${kind === 'good' ? 'right' : 'left'} to line it up.<br><br>He looks only at the red spot until it disappears. ${HOW[db.task]}<br>If he isn't sure, he guesses. Sometimes the spot turns into a number: he reads it out (not scored).<br><br><b>Tap to begin</b>`;
+  R.intro = `${kind === 'map' ? `<b>Finding ${second ? 'a second spot' : 'your starting spot'}: ${q ? toGo(R.rows) : 'usually about 150 tries'}.</b> Stop whenever you are tired. It carries on from there.<br><br>` : ''}${kind === 'good' ? '<b>This one is on your stronger side, for comparison.</b><br>' : ''}Both eyes open, glasses on, room dim, chin on the rest, eyes 16.5 inches from the screen, <b>red spot straight in front of you, at eye level</b>. Slide the screen to the ${kind === 'good' ? 'right' : 'left'} to line it up.<br><br>Look only at the red spot until it disappears. ${HOW[db.task]}<br>If you aren't sure, guess. Sometimes the spot turns into a number: say or press which one (not scored).<br><br><b>Tap to begin</b>`;
   VisionData.screenInfo().sure && kind !== 'size' ? message(R.intro) : sizeCheck();
 }
 /* Every size on this page depends on knowing how big the screen is. When that is only a guess, check it once with a bank card (85.6 mm wide on every card) */
@@ -395,12 +396,12 @@ function tap(){
 function place(){
   if (R.kind === 'demo') return {x:8, y:5, range:R.range};
   if (R.kind !== 'map') return {...R.at, range:R.range};
-  /* one row is enough: 5 degrees below the red spot. The one 12 degrees below is for when he can tell all the way across the first, or for a second spot */
+  /* one row is enough: 5 degrees below the red spot. The one 12 degrees below is for people who can tell all the way across the first, or for a second spot */
   let r = R.rows.find(r => !r.end); const k = R.rows.length+(R.second ? 1 : 0);
   if (!r && k < 2 && !R.rows.some(r => r.end === 'found')) R.rows.push(r = {y:Math.min([5,12][k], R.g.maxY), x:4, n:0, ok:0, scan:true, lo:null, hi:null, end:null, log:[]});
   return r ? {x:r.x, y:r.y, range:0, r} : null;
 }
-/* Looking for the first place he drops to guessing. Quick look: 3 degree jumps, 10 or 20 tries, to pass over what he clearly sees. Then the study's way: 1 degree
+/* Looking for the first place where the answers drop to guessing. Quick look: 3 degree jumps, 10 or 20 tries, to pass over what is clearly seen. Then the study's way: 1 degree
    steps, 50 tries a place, guessing = 60% right or less. A place ends early once its 50 tries can only come out one way, or at 10 of 10 or 17 of 20 right. Tries from
    the quick look count toward a place's 50. lo = seen, hi = guessing */
 function search(r, ok){
@@ -416,7 +417,7 @@ function search(r, ok){
 const said = r => r.n+r.redoN+r.chkN;
 function counter(){
   const map = R.kind === 'map', all = map && R.before !== null ? R.before+said(R) : null, day = R.kind === 'train' ? doneToday(R.at) : 0, f = map ? share(R.rows, all) : R.n/R.total;
-  return `<div class="track"><i style="width:${100*f}%"></i></div>${map ? `${all === null ? `${said(R)} done this time` : `${all} done`}, ${toGo(R.rows)}` : `Try ${R.n+1} of ${R.total}`}${day || goal() > R.total && R.kind === 'train' ? `<br>Today: ${day+R.n} of ${Math.max(goal(), day+R.total)}` : ''}${R.redo ? `<br><b>Same one again until he gets it.${map ? '' : ' Not counted.'}</b>` : ''}`;
+  return `<div class="track"><i style="width:${100*f}%"></i></div>${map ? `${all === null ? `${said(R)} done this time` : `${all} done`}, ${toGo(R.rows)}` : `Try ${R.n+1} of ${R.total}`}${day || goal() > R.total && R.kind === 'train' ? `<br>Today: ${day+R.n} of ${Math.max(goal(), day+R.total)}` : ''}${R.redo ? `<br><b>Same one again until it's right.${map ? '' : ' Not counted.'}</b>` : ''}`;
 }
 function trial(){
   if (R.kind !== 'map' && R.n >= R.total) return end();
@@ -424,7 +425,7 @@ function trial(){
   if (!R.g.fits(p.x,p.y)) return message('<b>The patch doesn\'t fit in this window.</b><br>Make the window full screen, or move to a bigger screen.<br><br><b>Then tap to go on</b>');
   if (R.redo && (R.redo.x !== p.x || R.redo.y !== p.y)) R.redo = null;
   $('pg').innerHTML = counter();
-  if (R.n && R.n % REST === 0 && R.rested !== R.n){ R.rested = R.n; return message(`Rest. Look around the room and blink.<br>${R.kind === 'map' ? `${R.before === null ? '' : `${R.before+said(R)} done, `}${toGo(R.rows)}. If he is tired, press Stop. It carries on from here.` : `${R.n} of ${R.total} done.`}<br><br><b>Tap to go on</b>`); }
+  if (R.n && R.n % REST === 0 && R.rested !== R.n){ R.rested = R.n; return message(`Rest. Look around the room and blink.<br>${R.kind === 'map' ? `${R.before === null ? '' : `${R.before+said(R)} done, `}${toGo(R.rows)}. If you are tired, press Stop. It carries on from here.` : `${R.n} of ${R.total} done.`}<br><br><b>Tap to go on</b>`); }
   R.cur = R.redo ? {...p, ...R.redo, task:R.task} : !R.justNum && Math.random() < .06 && R.n > 2 ? {num:pickOne(['2','4','7'])} : {...p, a:pickOne([-1,1]), task:R.task}; R.justNum = !!R.cur.num;
   R.phase = 'wait'; $('ans').style.display = 'none'; $('fix').style.display = 'block'; const t = R.cur; later(() => show(t), 1400); /* 0.4 s to find the spot again, then the lab's full second on it */
 }
@@ -441,11 +442,11 @@ function show(t){
   };
   R.raf = requestAnimationFrame(frame);
 }
-function ask(){ /* the red spot goes with the patch, as in the lab: he can blink and look away until it comes back */
+function ask(){ /* the red spot goes with the patch, as in the lab: time to blink and look away until it comes back */
   R.phase = 'ask'; R.asked = performance.now(); $('fix').style.display = 'none'; const t = R.cur; $('ans').innerHTML = (t.num ? [['2','2'],['4','4'],['7','7']] : t.task === 'motion' ? [['-1','← Left'],['1','Right →']] : [['-1','← Up and down'],['1','Side to side →']]).map(([v,l]) => `<button data-a="${v}">${l}</button>`).join('');
   $('ans').style.display = 'flex';
 }
-/* every single try, for his account: place, spread, what was shown, his answer, how long he took */
+/* every single try, for the account: place, spread, what was shown, the answer, how long it took */
 const jot = (t, v, note) => R.tries.push([...(t.num ? [0,0,0,t.num] : [t.x, t.y, t.range, t.a]), v, Math.round(performance.now()-R.asked), ...(note ? [note] : [])]);
 function answer(v){
   if (!R || R.phase !== 'ask') return; const t = R.cur;
@@ -462,7 +463,7 @@ function answer(v){
   trial();
 }
 function clear(){ R.timers.forEach(clearTimeout); R.timers = []; cancelAnimationFrame(R.raf); const cv = $('cv'); cv.getContext('2d').clearRect(0,0,cv.width,cv.height); $('num').style.display = 'none'; $('ans').style.display = 'none'; }
-/* X while a patch or question is up drops that try. X after the answer, before the next beep, takes back the try he just answered */
+/* X while a patch or question is up drops that try. X after the answer, before the next beep, takes back the try just answered */
 function eyesMoved(){
   if (!R || R.phase === 'size') return; const late = R.phase === 'wait' || R.phase === 'intro'; if (late && !R.prev) return;
   if (late){ Object.assign(R, JSON.parse(R.prev)); if (R.tries.length) R.tries[R.tries.length-1][6] = 'eyes moved, taken back'; } R.prev = null; R.rep++; tone(200, 1000, true); if (R.phase === 'intro') return;
@@ -471,13 +472,13 @@ function eyesMoved(){
 function end(){
   if (!R) return; clear(); const r = R; R = null; load(); $('test').classList.remove('on'); $('msg').style.display = 'none';
   try{ if (document.fullscreenElement) document.exitFullscreen(); }catch(e){}
-  const base = {sv:SV, ts:r.started, kind:r.kind, task:r.task, n:r.n, ok:r.ok, chk:r.chk, chkN:r.chkN, rep:r.rep, redo:r.redoN, tries:r.tries};
+  const base = {sv:SV, pc:VisionData.computer(), ts:r.started, kind:r.kind, task:r.task, n:r.n, ok:r.ok, chk:r.chk, chkN:r.chkN, rep:r.rep, redo:r.redoN, tries:r.tries};
   if (r.kind === 'map' && r.n){
     db.hist.push({...base, ...(r.second ? {second:true} : {}), rows:r.rows.map(rowDone)});
     const done = r.before === null ? null : r.before+said(r), hit = r.rows.find(x => x.end === 'found'), over = hit || r.rows.length === (r.second ? 1 : 2) && r.rows.every(x => x.end);
-    if (!over){ db.draft = {sv:SV, ts:r.started, task:r.task, done, rows:r.rows, ...(r.second ? {second:true} : {})}; note = 'Saved. It carries on from here next time. His results so far are under Progress.'; }
-    else if (!r.second){ foundSpot(r.rows, r.started, done); if (hit) note = 'Starting spot found. He can stop here for today. Next comes his stronger side: 100 tries, about 5 minutes. It sets the score he is aiming for.'; }
-    else if (room()){ delete db.draft; db.spots.rows.push(rowDone(r.rows[0])); if (hit) db.spots.found.push({x:hit.x, y:hit.y}); note = hit ? 'Second spot found. Train it after the main one, on days he has the energy.' : 'He can tell all the way across that row, so there is no second spot to train.'; }
+    if (!over){ db.draft = {sv:SV, ts:r.started, task:r.task, done, rows:r.rows, ...(r.second ? {second:true} : {})}; note = 'Saved. It carries on from here next time. Your results so far are under Progress.'; }
+    else if (!r.second){ foundSpot(r.rows, r.started, done); if (hit) note = 'Starting spot found. You can stop here for today. Next comes your stronger side: 100 tries, about 5 minutes. It sets the score you are aiming for.'; }
+    else if (room()){ delete db.draft; db.spots.rows.push(rowDone(r.rows[0])); if (hit) db.spots.found.push({x:hit.x, y:hit.y}); note = hit ? 'Second spot found. Train it after the main one, on days you have the energy.' : 'You can tell all the way across that row, so there is no second spot to train.'; }
   }
   else if (r.kind !== 'demo' && r.n){ const s = r.at; db.hist.push({...base, x:s.x, y:s.y, lv:r.lv, thr:r.task === 'motion' ? threshold(r.lv) : null, end:r.range, ...(r.fresh ? {fresh:true} : {})}); }
   if (r.kind === 'demo' && r.n) note = `Practice run: ${r.ok} of ${r.n} right. Not saved.${r.task === 'motion' && r.n >= 40 ? ` You could tell with the dots scattered up to ${threshold(r.lv)}°. In the studies, people's good side got ${NORMAL}.` : ''}`;
@@ -495,14 +496,14 @@ $('find2').addEventListener('click', () => go('map2'));
 $('swap').addEventListener('click', () => { load(); db.spot = 1-at(); delete db.alt; note = ''; chosen(); draw(); });
 const showSize = VisionData.screenPicker($('scr'), draw, () => begin('size'));
 $('msg').addEventListener('click', e => { if (e.target.id === 'cardok'){ VisionData.setCard(R.card*$('cardsize').value/100); showSize(); if (R.kind === 'size') return end(); layout(); message(R.intro); } });
-addEventListener('resize', () => { if (R) layout(); paintCard(); }); /* the red spot must be in its final place before he lines up with it */
+addEventListener('resize', () => { if (R) layout(); paintCard(); }); /* the red spot must be in its final place before anyone lines up with it */
 $('setuplink').addEventListener('click', () => { $('setup').closest('details').open = true; });
 document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { load(); db.task = b.dataset.t; note = ''; chosen(); draw(); }));
 $('test').addEventListener('pointerdown', e => { if (e.target.closest('button,input')) return; e.preventDefault(); tap(); });
 $('ans').addEventListener('click', e => { const b = e.target.closest('button'); if (b) answer(b.dataset.a); });
 $('moved').addEventListener('click', eyesMoved); $('stop').addEventListener('click', end);
 $('all').addEventListener('click', e => { if (e.target.id === 'more'){ whole = true; drawAll(); } });
-$('each').addEventListener('click', async () => { const m = $('filemsg'); m.textContent = 'Collecting them…'; try{ m.textContent = VisionData.tryCsv(await VisionSync.eachTry()); }catch(e){ m.textContent = 'Can\'t reach his account right now. Try again in a bit.'; } });
+$('each').addEventListener('click', async () => { const m = $('filemsg'); m.textContent = 'Collecting them…'; try{ m.textContent = VisionData.tryCsv(await VisionSync.eachTry()); }catch(e){ m.textContent = 'Can\'t reach your account right now. Try again in a bit.'; } });
 addEventListener('vision-synced', () => { if (!R){ load(); draw(); } }); /* something arrived from another computer */
 VisionData.stayCurrent(() => !!R);
 addEventListener('focus', () => { if (!R){ load(); draw(); } }); addEventListener('storage', e => { if (!R && e.key === KEY){ load(); draw(); } });
@@ -519,6 +520,6 @@ draw();
 }
 </script>
 <script src="../supabase.umd.js?v=2.121.0"></script>
-<script src="../sync.js?v=89776797"></script>
+<script src="../sync.js?v=7397aefc"></script>
 </body>
 </html>

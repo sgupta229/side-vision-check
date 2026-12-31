@@ -1,4 +1,4 @@
-/* Export, backup and restore for both pages, and the list of all sessions. They share this browser's storage, so one file covers everything. Saving to his account is in sync.js. */
+/* Export, backup and restore for both pages, and the list of all sessions. They share this browser's storage, so one file covers everything. Saving to an account is in sync.js. */
 window.VisionData = (() => {
   const TESTS = 'sidevision-history-v1', TRAIN = 'visiontraining-v1', LAST = 'vision-last-backup';
   const get = (k, d) => { try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch(e){ return d; } };
@@ -9,11 +9,11 @@ window.VisionData = (() => {
   function download(text, name, type){ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
   const num = s => { s = String(s); const p = s.match(/\((\d+(?:\.\d+)?)%\)/) || s.match(/\d+(?:\.\d+)?/); return p ? +(p[1] || p[0]) : ''; };
   const NAME = {flash:['Flashing dots','% seen'], fingers:['Count the fingers','% correct'], kinetic:['Moving dot','% of the way out'], search:['Find the number','seconds (lower is better)'], edge:['Push the edge','% right'], limit:['Color at the edge','degrees from the cross']};
-  const TRAINING = {map:'Finding his spot', good:'Good-side check', train:'Training'}, activity = e => e.kind ? `${TRAINING[e.kind] || e.kind}${e.task === 'stripes' ? ' (stripes)' : ''}` : (NAME[e.m] || [e.m])[0];
+  const TRAINING = {map:'Finding the starting spot', good:'Good-side check', train:'Training'}, activity = e => e.kind ? `${TRAINING[e.kind] || e.kind}${e.task === 'stripes' ? ' (stripes)' : ''}` : (NAME[e.m] || [e.m])[0];
   const answers = h => h.kind === 'map' ? h.n+(h.redo || 0)+(h.chkN || 0) : h.n;
   /* every session from both pages, newest first */
   function sessions(){
-    const tr = (get(TRAIN, {hist:[]}).hist || []).map(h => { const f = (h.rows || []).filter(r => r.end === 'found'); return {t:h.ts, pc:h.pc || '', what:activity(h), tries:answers(h) || '', result:h.kind === 'map' ? f.length ? `Found: ${f.map(r => `${r.x}° left, ${r.y}° down`).join(' and ')}` : (h.rows || []).length && h.rows.every(r => r.end) ? 'He can tell all the way across' : 'Stopped part-way' : `${Math.round(100*h.ok/h.n)}% right${h.task === 'motion' && h.thr != null ? `, scatter limit ${h.thr}°` : ''}${h.sv ? '' : ' (first version of the exercise)'}`}; });
+    const tr = (get(TRAIN, {hist:[]}).hist || []).map(h => { const f = (h.rows || []).filter(r => r.end === 'found'); return {t:h.ts, pc:h.pc || '', what:activity(h), tries:answers(h) || '', result:h.kind === 'map' ? f.length ? `Found: ${f.map(r => `${r.x}° left, ${r.y}° down`).join(' and ')}` : (h.rows || []).length && h.rows.every(r => r.end) ? 'Can tell all the way across' : 'Stopped part-way' : `${Math.round(100*h.ok/h.n)}% right${h.task === 'motion' && h.thr != null ? `, scatter limit ${h.thr}°` : ''}${h.sv ? '' : ' (first version of the exercise)'}`}; });
     const te = get(TESTS, []).map(e => ({t:when(e), pc:e.pc || '', what:`${activity(e)}, ${{left:'left eye', right:'right eye'}[e.e] || 'both eyes'}`, tries:e.x ? e.x.done ? e.x.done.length : e.x.dirs ? e.x.dirs.reduce((a,d) => a+d.n, 0) : (e.x.spots || []).reduce((a,s) => a+s.n, 0) || '' : '', result:String(e.ll)}));
     return [...tr, ...te].sort((a,b) => b.t-a.t);
   }
@@ -25,7 +25,7 @@ window.VisionData = (() => {
       else { const n = NAME[e.m] || [e.m,'']; out.push([...base, n[0], num(e.ll), n[1], /\d/.test(e.ot) ? num(e.ot) : '', x.done ? x.done.length : x.counted || '', x.chkN ? `${x.chk} of ${x.chkN}` : '', [e.fp && e.fp !== '—' ? `False taps ${e.fp}.` : '', x.pace ? `Pace ${x.pace}.` : '', x.level && e.m === 'search' ? `Level ${x.level}.` : ''].filter(Boolean).join(' '), pc]); }
     }
     for (const h of get(TRAIN, {hist:[]}).hist || []){
-      if (h.kind === 'map'){ const f = (h.rows || []).filter(r => r.end === 'found'), ck = h.chkN ? `${h.chk} of ${h.chkN}` : ''; for (const r of f.length ? f : [null]) out.push([h.ts, 'Both', activity(h), r ? r.x : '', r ? 'degrees left, where he starts guessing' : '', '', answers(h) || '', ck, r ? `${r.y} degrees down.` : 'Stopped part-way.', h.pc || '']); continue; }
+      if (h.kind === 'map'){ const f = (h.rows || []).filter(r => r.end === 'found'), ck = h.chkN ? `${h.chk} of ${h.chkN}` : ''; for (const r of f.length ? f : [null]) out.push([h.ts, 'Both', activity(h), r ? r.x : '', r ? 'degrees left, where guessing starts' : '', '', answers(h) || '', ck, r ? `${r.y} degrees down.` : 'Stopped part-way.', h.pc || '']); continue; }
       const good = h.kind === 'good', nm = `${h.task === 'motion' ? 'Motion' : 'Stripes'} ${good ? 'check, stronger side' : 'training'}`, sp = `Spot ${h.x} degrees out, ${h.y} down.${h.sv ? '' : ' First version of the exercise.'}`, ck = h.chkN ? `${h.chk} of ${h.chkN}` : '';
       out.push([h.ts, 'Both', nm, Math.round(100*h.ok/h.n), '% right', '', h.n, ck, sp, h.pc || '']);
       if (h.task === 'motion' && h.thr != null) out.push([h.ts, 'Both', nm+': scatter limit', h.thr, 'degrees (higher is better)', '', h.n, ck, sp, h.pc || '']);
@@ -43,7 +43,7 @@ window.VisionData = (() => {
   function tryCsv(list){
     if (!list.length) return 'No single tries saved yet. They are kept from now on.';
     const say = (v, s) => typeof v === 'string' ? v : /stripes/.test(s.activity) ? v < 0 ? 'Up and down' : 'Side to side' : v < 0 ? 'Left' : 'Right';
-    sheet([['Date','Time','Activity','Computer','Try','Degrees out','Degrees down','Spread of the dots','Shown','His answer','Right','Seconds to answer','Note'], ...list.map(([s,k,t]) => { const at = Date.parse(s.started), num = typeof t[3] === 'string'; return [day(at), clock(at), s.activity, s.computer || '', k, num ? '' : t[0], num ? '' : t[1], num ? '' : t[2], say(t[3],s), say(t[4],s), t[3] === t[4] ? 'yes' : 'no', (t[5]/1000).toFixed(1), t[6] || '']; })], 'vision-every-try');
+    sheet([['Date','Time','Activity','Computer','Try','Degrees out','Degrees down','Spread of the dots','Shown','Answer','Right','Seconds to answer','Note'], ...list.map(([s,k,t]) => { const at = Date.parse(s.started), num = typeof t[3] === 'string'; return [day(at), clock(at), s.activity, s.computer || '', k, num ? '' : t[0], num ? '' : t[1], num ? '' : t[2], say(t[3],s), say(t[4],s), t[3] === t[4] ? 'yes' : 'no', (t[5]/1000).toFixed(1), t[6] || '']; })], 'vision-every-try');
     return `Exported ${list.length} tries.`;
   }
   const count = () => get(TESTS, []).length+(get(TRAIN, {hist:[]}).hist || []).length;
@@ -57,7 +57,7 @@ window.VisionData = (() => {
     let d; try{ d = JSON.parse(await file.text()); }catch(e){ throw new Error('That file is not a backup from this site.'); }
     if (d && d.v === 1 && Array.isArray(d.hist)) d = {kind:'vision-backup', tests:[], training:d};
     if (!d || d.kind !== 'vision-backup' || !Array.isArray(d.tests) || d.training && !Array.isArray(d.training.hist)) throw new Error('That file is not a backup from this site.');
-    for (const e of [...d.tests, ...(d.training ? d.training.hist : [])]) delete e.up; /* let his account decide whether it has these */
+    for (const e of [...d.tests, ...(d.training ? d.training.hist : [])]) delete e.up; /* let the account decide whether it has these */
     const before = count(), join = (a, b, id) => { const s = new Set(a.map(id)); return a.concat(b.filter(v => !s.has(id(v)) && s.add(id(v)))); };
     put(TESTS, join(get(TESTS, []), d.tests, e => `${when(e)}|${e.m}|${e.e}|${e.ll}`).sort((a,b) => when(b)-when(a)));
     if (d.training){ const mine = get(TRAIN, null), last = v => v && v.hist.length ? v.hist[v.hist.length-1].ts : 0, keep = last(mine) >= last(d.training) && mine && mine.spots ? mine : d.training;
@@ -88,11 +88,13 @@ window.VisionData = (() => {
     el.addEventListener('click', e => { const b = e.target.closest('[data-in]'); if (b){ const s = screen, m = get(SCREENS, {}); m[`${Math.max(s.width,s.height)}x${Math.min(s.width,s.height)}`] = +b.dataset.in; put(SCREENS, m); show(false); if (changed) changed(); } else if (e.target.closest('[data-card]')){ show(false); card(); } else if (e.target.closest('[data-ch]')){ e.preventDefault(); show(true); } });
     show(false); addEventListener('focus', () => { if (!el.querySelector('[data-in]')) show(false); }); return () => show(false);
   }
-  /* A tab left open keeps running the old page after an update. When he comes back to it and nothing is going on, load the new one: results are already saved */
+  /* which computer and screen, for the list of sessions: "Mac, 14-inch screen" */
+  const computer = () => `${/iPhone|iPad/.test(navigator.userAgent) ? 'iPad or iPhone' : /Mac/.test(navigator.platform) ? 'Mac' : /Win/.test(navigator.platform) ? 'Windows' : /Android/.test(navigator.userAgent) ? 'Android' : 'Computer'}, ${Math.round(screenInfo().diag)}-inch screen`;
+  /* A tab left open keeps running the old page after an update. When someone comes back to it and nothing is going on, load the new one: results are already saved */
   function stayCurrent(busy){
     const quiet = () => !document.hidden && !busy() && !/INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '');
     const look = () => { if (quiet()) fetch(location.pathname, {method:'HEAD', cache:'no-store'}).then(r => { const t = Date.parse(r.headers.get('last-modified')); if (r.ok && t > Date.parse(document.lastModified)+1500 && quiet() && sessionStorage.getItem('vision-page') !== String(t)){ sessionStorage.setItem('vision-page', t); location.reload(); } }).catch(() => {}); };
     addEventListener('focus', look); document.addEventListener('visibilitychange', look); setInterval(look, 18e5);
   }
-  return {wire, rows, sessions, tryCsv, activity, when, get, put, stayCurrent, screenInfo, setCard, screenPicker};
+  return {wire, rows, sessions, tryCsv, activity, computer, when, get, put, stayCurrent, screenInfo, setCard, screenPicker};
 })();
